@@ -1,0 +1,25 @@
+services:
+  db:
+    build: ./db          # PostGIS + pgvector (ver db/Dockerfile)
+    image: arquivo-nos/db:0.1
+    container_name: arquivo-nos-db
+    environment:
+      POSTGRES_PASSWORD: galicia
+      POSTGRES_USER: postgres
+      # OLLO: NON definir POSTGRES_DB. A imaxe postgis/postgis crea a base a
+      # partir de template_postgis e despois volve executar CREATE EXTENSION
+      # postgis nela, o que peta con "duplicate key ... pg_extension_name_index"
+      # e deixa o contedor morto. Creamos a base nós en 00_crear_base.sql.
+    ports:
+      - "55432:5432"
+    volumes:
+      - arquivo_nos_db:/var/lib/postgresql/data
+      - ./db/migrations:/migrations:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  arquivo_nos_db:

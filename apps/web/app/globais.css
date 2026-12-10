@@ -1,0 +1,235 @@
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+/* As fichas de deseño viven no paquete core e compártense con calquera
+   superficie futura (informes, PDF, incrustacións). */
+@import "../../../packages/core/tokens.css";
+/* E as cores que non se escolleron senón que se mediron contra as
+   fotografías do voo de 1956. Vai despois dos tokens para que poida
+   substituír o que faga falta. Xérao `scripts/paleta.py`. */
+@import "../../../packages/core/paleta-medida.css";
+/* E o sistema de tres capas en OKLCH. Vai o último porque é o que manda:
+   ningunha superficie nova escribe unha cor, nomea un papel de aquí, e a
+   porta `cor-crua.py` comproba que así sexa. Xérao `scripts/tokens.py`,
+   que non escribe o ficheiro se algunha parella non chega ao contraste. */
+@import "../../../packages/core/cor.css";
+/* E os tres modos do handoff de deseño, medidos parella a parella nos tres.
+   Van despois porque son o que manda na composición insignia: `cor.css`
+   segue a servir os papeis do sistema, e estes as superficies da pantalla.
+   Xéraos `scripts/modos.py`. */
+@import "../../../packages/core/modos.css";
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;                 /* a experiencia é a pantalla completa (§4.1) */
+  background: var(--gal-fondo);
+  color: var(--gal-texto);
+  font-family: var(--gal-sans);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .serif { font-family: var(--gal-serif); font-weight: 400; }
+.cifra { font-variant-numeric: tabular-nums lining-nums; }
+
+/* Foco visible sempre: §23 esixe que todo se poida usar co teclado. */
+:focus-visible {
+  outline: 2px solid var(--gal-toxo-500);
+  outline-offset: 2px;
+}
+
+/* Contido só para lectores de pantalla: o mapa nunca pode ser a única vía
+   de acceso á información (§23). */
+.so-lectores {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.saltar-ao-panel {
+  position: absolute;
+  top: -100px; left: var(--gal-esp-4);
+  z-index: 100;
+  background: var(--gal-fondo-panel);
+  color: var(--gal-texto);
+  padding: var(--gal-esp-3) var(--gal-esp-4);
+  border: 1px solid var(--gal-bordo);
+  border-radius: var(--gal-radio);
+  transition: top var(--gal-mov-ui);
+}
+.saltar-ao-panel:focus { top: var(--gal-esp-4); }
+
+.maplibregl-ctrl-attrib { font-size: 10px; }
+.maplibregl-ctrl-attrib a { color: inherit; }
+
+/* ===========================================================================
+   Disposición e adaptación a móbil
+   ===========================================================================
+   Criterio de aceptación. Non é un "tamén funciona en móbil":
+   nun teléfono un panel lateral fixo de 380 px come a metade da pantalla e o
+   mapa deixa de ser a superficie principal. En vertical o panel pasa a ser
+   unha folla inferior, que é o patrón que respecta o mapa.
+   ======================================================================== */
+
+.gal-panel {
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: min(380px, 92vw);
+  background: rgba(11, 13, 15, .94);
+  backdrop-filter: blur(10px);
+  border-left: 1px solid var(--gal-granito-700);
+  color: var(--gal-neboa-100);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.gal-rail {
+  position: absolute;
+  left: var(--gal-esp-4);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gal-tempo {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: var(--gal-esp-6);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100vw - 2 * var(--gal-esp-4));
+  overflow-x: auto;
+}
+
+.gal-barra { gap: var(--gal-esp-4); }
+.gal-logo { font-size: 19px; }
+
+@media (max-width: 720px) {
+  .gal-panel {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 62vh;
+    border-left: none;
+    border-top: 1px solid var(--gal-granito-700);
+    border-radius: 10px 10px 0 0;
+    /* Deixa ver o mapa por detrás mentres se le a ficha. */
+    box-shadow: 0 -12px 32px rgba(0, 0, 0, .5);
+  }
+
+  /* En horizontal o rail vertical non cabe: pásase a fila baixo a cabeceira. */
+  .gal-rail {
+    left: var(--gal-esp-2);
+    right: var(--gal-esp-2);
+    top: 62px;
+    transform: none;
+    flex-direction: row;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .gal-rail::-webkit-scrollbar { display: none; }
+  .gal-rail button {
+    writing-mode: horizontal-tb !important;
+    padding: 8px 12px !important;
+    /* 44 px mínimo de área táctil (§23). */
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+
+  .gal-tempo {
+    /* 46 px por riba da folla: o que ocupa a barra de atribución, que non se
+       pode tapar nin desprazar porque é unha obriga da licenza. */
+    bottom: calc(62vh + 46px);
+    left: var(--gal-esp-2);
+    right: var(--gal-esp-2);
+    transform: none;
+    max-width: none;
+    justify-content: flex-start;
+  }
+  .gal-tempo button, .gal-tempo span { min-height: 40px; flex-shrink: 0; }
+
+  .gal-barra { gap: var(--gal-esp-2); flex-wrap: wrap; }
+  .gal-logo { font-size: 15px; }
+  .gal-idioma { display: none; }     /* o idioma vive no menú da ficha */
+}
+
+/* Cando non hai nada seleccionado a folla non debe ocupar media pantalla. */
+@media (max-width: 720px) {
+  .gal-panel[data-baleiro="true"] { max-height: 42vh; }
+  .gal-tempo[data-panel-baleiro="true"] { bottom: calc(42vh + 46px); }
+}
+
+/* En móbil a folla inferior taparía os controis do mapa e, o que importa máis,
+   a atribución. A atribución NON se pode ocultar: é unha obriga da licenza do
+   IGN e da Xunta. Elévanse por riba da folla. */
+@media (max-width: 720px) {
+  .gal-con-ficha .maplibregl-ctrl-bottom-right { bottom: 62vh; }
+  .gal-sen-ficha .maplibregl-ctrl-bottom-right { bottom: 42vh; }
+  .maplibregl-ctrl-attrib.maplibregl-compact { margin: 0 8px 8px 0; }
+}
+
+/* Estado baleiro: en escritorio é un veo lateral; nun teléfono ten que ser
+   vertical, se non o texto queda sobre o mapa e faise ilexible. */
+@media (max-width: 720px) {
+  .gal-panel[data-baleiro="true"] {
+    background: linear-gradient(to top, rgba(11,13,15,.96) 60%, rgba(11,13,15,.75)) !important;
+    padding: var(--gal-esp-4) var(--gal-esp-4) 56px !important;
+    width: 100% !important;
+  }
+}
+
+/* --- Correccións de móbil vistas en captura a 390 px ---------------------
+   As sondas automáticas dan verde (nin desbordamento nin obxectivos
+   pequenos) e aínda así a pantalla estaba mal: tres elementos que en
+   escritorio conviven, nun teléfono píllanse uns aos outros. */
+@media (max-width: 720px) {
+  /* 1. A lenda do mapa vive na esquina inferior esquerda, que nun teléfono
+        é xusto onde empeza a folla. Tapaba o texto da ficha. Sobe por riba
+        da liña do tempo cando non hai ficha, e retírase cando a hai: o que
+        a lenda explica xa está escrito dentro da propia ficha. */
+  .gal-lenda-mapa {
+    bottom: calc(42vh + 96px) !important;
+    right: var(--gal-esp-2);
+    max-width: none !important;
+  }
+  .gal-con-ficha .gal-lenda-mapa { display: none; }
+
+  /* 2. O rail de lentes desprázase, pero nada o dicía: LENDAS quedaba fóra
+        da pantalla sen pista ningunha. O esvaecemento da dereita é a pista. */
+  .gal-rail {
+    -webkit-mask-image: linear-gradient(to right, #000 82%, transparent);
+    mask-image: linear-gradient(to right, #000 82%, transparent);
+    padding-right: 22px;
+  }
+}
+
+/* O titular do primeiro contacto está pensado para 1.440 px. A 390 px
+   ocupaba tres liñas e empurraba as cifras fóra da folla, que é xusto o
+   que hai que ler. Redúcese o titular, non as cifras. */
+@media (max-width: 720px) {
+  .gal-panel[data-baleiro="true"] .gal-reclamo {
+    font-size: 17px !important;
+    line-height: 1.3 !important;
+  }
+}
+
+/* O rail de lentes ocupa x 15-51 e chega ata y 699; as lendas do mapa
+   arrincaban tamén en x 15 e, cando medran (CULTURA ten trece coleccións,
+   TERRA leva agora as especies máis vendidas), tapaban MEMORIA, CULTURA e
+   LENDAS. Non é que a lenda sobre: é que estaba enriba do rail. */
+@media (min-width: 721px) {
+  .gal-lenda-mapa { left: 62px !important; }
+}

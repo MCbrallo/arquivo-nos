@@ -1,0 +1,362 @@
+/**
+ * O armazón. Catro zonas, e nin unha cor escrita a man.
+ *
+ * Todo o que hai aquí sae dun papel de `packages/core/cor.css`, que se xera
+ * comprobando o contraste de cada parella antes de escribila. Se algo precisa
+ * unha cor que non está, falta un papel, e engádese en `scripts/tokens.py`.
+ *
+ * As catro leis, aplicadas:
+ *
+ *   1. no detalle cabe unha cousa       .detalle non ten irmáns flotantes
+ *   2. ningunha sombra                  non hai un só `box-shadow`
+ *   3. esquina cero contra o bordo      nada do que toca o bordo se redondea
+ *   4. a cor é do dato                  o cromado é neutro de punta a punta
+ */
+
+.atlas {
+  --alto-cab: 54px;
+  --alto-pe: 34px;
+  --ancho-detalle: 430px;
+
+  position: fixed; inset: 0;
+  display: grid;
+  grid-template-rows: var(--alto-cab) minmax(0, 1fr) var(--alto-pe);
+  /* `1fr` é `minmax(auto, 1fr)`, e ese `auto` é o mínimo de contido dos seus
+     inquilinos. O lenzo de MapLibre mide o que mide o seu contedor, así que
+     en canto algo empurraba a columna un píxel, o lenzo medraba con ela e
+     xa non había maneira de que volvese: cada un era o mínimo do outro.
+     Medía mil seiscentos nunha xanela de mil catrocentos corenta.
+     `minmax(0, ...)` corta o bucle. */
+  grid-template-columns: minmax(0, 1fr);
+  /* E o detalle pechado está a catrocentos trinta píxeles fóra pola dereita.
+     Sen isto queda como desprazamento da páxina: unha barra horizontal e a
+     posibilidade de rolar ata unha columna que non se debía ver. */
+  overflow: hidden;
+  background: var(--fondo);
+  color: var(--tinta);
+}
+
+/* ── A escena ─────────────────────────────────────────────────────────────
+   O mapa ocupa a banda enteira, tamén por baixo do detalle. Non encolle: se
+   encollese, MapLibre redebuxaría todas as teselas cada vez que alguén preme
+   un concello. O que se move é o centro, e faino `padding` no fitBounds. */
+.atlas .escena {
+  grid-row: 2;
+  position: relative;
+  overflow: hidden;
+}
+.atlas .mapa { position: absolute; inset: 0; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   A cabeceira
+   ══════════════════════════════════════════════════════════════════════ */
+
+.atlas .cab {
+  grid-row: 1;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  background: var(--papel);
+  border-bottom: 1px solid var(--filete);
+  z-index: 40;
+}
+
+/* O filete entre grupos. Vai como bordo dun elemento e non como separador
+   solto, para que non quede un filete orfo cando un grupo se agocha. */
+.atlas .cab > * + * { border-left: 1px solid var(--filete-feble); }
+
+.atlas .cab-marca {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 16px;
+  color: var(--tinta);
+}
+.atlas .cab-marca svg { width: 18px; height: 18px; flex: none; }
+.atlas .cab-marca b { font-size: 12px; letter-spacing: .02em; }
+
+.atlas .cab nav { display: flex; align-items: stretch; }
+.atlas .cab nav button {
+  border: 0; background: none; cursor: pointer;
+  padding: 0 15px;
+  font: inherit; font-size: 12.5px;
+  color: var(--tinta-feble);
+  /* O subliñado do activo debúxase co bordo do propio botón e non cunha
+     burbulla que se desprace por detrás. A burbulla foi o que quedou
+     desincronizada cando o rail cambiou de sitio, sinalando a sección
+     equivocada durante medio segundo cada vez. */
+  border-bottom: 2px solid transparent;
+  transition: color var(--gal-mov-ui), border-color var(--gal-mov-ui);
+}
+.atlas .cab nav button:hover { color: var(--tinta); }
+.atlas .cab nav button[aria-current="page"] {
+  color: var(--tinta);
+  border-bottom-color: var(--acento);
+}
+
+.atlas .cab-busca {
+  flex: 1;
+  display: flex; align-items: center; gap: 8px;
+  min-width: 0;
+  padding: 0 16px;
+  border: 0; background: none; cursor: text;
+  font: inherit; font-size: 12.5px;
+  color: var(--tinta-feble);
+  text-align: left;
+}
+.atlas .cab-busca:hover { color: var(--tinta-2); background: var(--papel-alto); }
+.atlas .cab-busca svg { width: 14px; height: 14px; flex: none; }
+.atlas .cab-busca span {
+  flex: 1; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.atlas .cab-busca kbd {
+  font-family: var(--gal-mono); font-size: 10px;
+  padding: 2px 5px;
+  color: var(--tinta-feble);
+  border: 1px solid var(--filete-feble);
+  border-radius: 3px;
+}
+
+.atlas .cab-portas { display: flex; align-items: stretch; }
+.atlas .cab-portas button {
+  border: 0; background: none; cursor: pointer;
+  padding: 0 15px;
+  font: inherit; font-size: 12px;
+  color: var(--tinta-feble);
+  white-space: nowrap;
+}
+.atlas .cab-portas button:hover { color: var(--tinta); background: var(--papel-alto); }
+.atlas .cab-portas button + button { border-left: 1px solid var(--filete-feble); }
+
+/* ══════════════════════════════════════════════════════════════════════
+   O detalle
+   ══════════════════════════════════════════════════════════════════════ */
+
+.atlas .zona-detalle {
+  position: absolute;
+  top: var(--alto-cab); bottom: var(--alto-pe); right: 0;
+  width: var(--ancho-detalle);
+  display: flex; flex-direction: column;
+  background: var(--papel);
+  border-left: 1px solid var(--filete);
+  /* Lei 3: toca tres bordos, así que non se redonda por ningún. E lei 2:
+     nin unha sombra. O que o separa do mapa é o filete e mais o feito de
+     que o papel é máis claro có fondo. */
+  border-radius: 0;
+  z-index: 30;
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 340ms cubic-bezier(.2, 0, 0, 1), visibility 340ms;
+}
+.atlas .zona-detalle.aberto { transform: none; visibility: visible; }
+
+.atlas .zona-peche {
+  position: absolute; top: 0; right: 0;
+  width: 34px; height: 34px;
+  border: 0; background: none; cursor: pointer;
+  font-size: 19px; line-height: 1;
+  color: var(--tinta-feble);
+  z-index: 2;
+}
+.atlas .zona-peche:hover { color: var(--tinta); background: var(--papel-alto); }
+
+.atlas .zona-corpo {
+  flex: 1; min-height: 0;
+  overflow-y: auto; overflow-x: hidden;
+  padding: 18px 20px 26px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   O pé
+   ══════════════════════════════════════════════════════════════════════ */
+
+.atlas .pe {
+  grid-row: 3;
+  display: flex; align-items: center;
+  gap: 0;
+  background: var(--papel);
+  border-top: 1px solid var(--filete);
+  font-size: 11px;
+  color: var(--tinta-feble);
+  z-index: 40;
+}
+.atlas .pe > * + * { border-left: 1px solid var(--filete-feble); }
+
+.atlas .pe-conta {
+  margin: 0; padding: 0 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.atlas .pe-conta b { color: var(--tinta); font-weight: 600; }
+
+.atlas .pe-lenda {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 14px;
+  padding: 0 14px;
+  overflow-x: auto; overflow-y: hidden;
+  white-space: nowrap;
+  /* A banda mide trinta e catro píxeles e a barra de desprazamento comería
+     seis. Rola coa roda e co xesto, e non ensina barra. */
+  scrollbar-width: none;
+}
+.atlas .pe-lenda::-webkit-scrollbar { display: none; }
+.atlas .pe-lenda-t { color: var(--tinta); }
+
+.atlas .pe-escala { display: inline-flex; align-items: center; gap: 6px; }
+.atlas .pe-escala i { display: inline-flex; height: 8px; }
+.atlas .pe-escala i b { display: block; width: 13px; height: 8px; }
+.atlas .pe-escala em { font-style: normal; font-size: 10px; }
+
+.atlas .pe-punto { display: inline-flex; align-items: center; gap: 5px; }
+.atlas .pe-punto i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.atlas .pe-punto i.liña { width: 14px; height: 2px; border-radius: 0; }
+
+.atlas .pe-nota { color: var(--tinta-feble); }
+
+/* Quen di o que a capa acesa di. A ligazón ocupa a banda enteira de alto:
+   con só o alto do texto quedaba nun obxectivo de catorce píxeles, e a
+   porta de accesibilidade colleuno. Un enlace de catorce píxeles nun
+   teléfono é un enlace que se falla. */
+.atlas .pe-quen a {
+  display: inline-flex; align-items: center;
+  height: var(--alto-pe);
+  color: var(--tinta-feble);
+  text-decoration-color: var(--filete);
+  text-underline-offset: 2px;
+}
+.atlas .pe-quen a:hover { color: var(--tinta); text-decoration-color: currentColor; }
+
+.atlas .pe-fontes {
+  border: 0; background: none; cursor: pointer;
+  padding: 0 14px; height: 100%;
+  font: inherit; font-size: 11px;
+  color: var(--tinta-feble);
+  white-space: nowrap;
+}
+.atlas .pe-fontes:hover { color: var(--tinta); background: var(--papel-alto); }
+
+/* ══════════════════════════════════════════════════════════════════════
+   A ficha dun punto: inquilino, non tarxeta solta
+   ══════════════════════════════════════════════════════════════════════ */
+
+.atlas .punto-ficha { display: flex; align-items: flex-start; gap: 10px; }
+.atlas .punto-ficha .bolo {
+  width: 11px; height: 11px; border-radius: 50%;
+  margin-top: 4px; flex: none;
+}
+.atlas .punto-ficha b { display: block; font-size: 17px; }
+.atlas .punto-ficha span { display: block; margin-top: 3px; color: var(--tinta-2); }
+.atlas .punto-ficha small {
+  display: block; margin-top: 7px;
+  font-size: 10px; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--tinta-feble);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Pantalla estreita
+   ══════════════════════════════════════════════════════════════════════
+
+   Unha columna de catrocentos trinta píxeles nun teléfono de trescentos
+   sesenta é máis ancha ca o teléfono. Aquí o detalle acopla ao bordo de
+   abaixo, que é o que a man alcanza, e deixa ver o mapa por riba. */
+@media (max-width: 860px) {
+  .atlas {
+    --alto-cab: 48px;
+    --alto-pe: 30px;
+  }
+
+  /* A marca e as portas saen: nun teléfono o que fai falta é saber onde se
+     está e poder buscar. As portas viven dentro do menú de seccións, que
+     rola en horizontal. */
+  .atlas .cab-marca b, .atlas .cab-portas { display: none; }
+  .atlas .cab nav {
+    flex: 1; min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .atlas .cab nav::-webkit-scrollbar { display: none; }
+  .atlas .cab-busca { flex: none; padding: 0 14px; }
+  .atlas .cab-busca span, .atlas .cab-busca kbd { display: none; }
+
+  .atlas .zona-detalle {
+    top: auto; right: 0; left: 0;
+    width: auto; height: 62%;
+    border-left: 0;
+    border-top: 1px solid var(--filete);
+    transform: translateY(100%);
+  }
+
+  .atlas .pe-conta span { display: none; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   O que cambiou de sitio
+   ══════════════════════════════════════════════════════════════════════
+
+   Estas pezas colocábanse elas soas contra a xanela, cada unha coas súas
+   coordenadas. Agora viven dentro dunha zona, e a zona é quen as coloca.
+   Van aquí e non en `atlas.css` porque o que muda é **onde están**, e onde
+   están é o que decide este ficheiro. */
+
+/* As sete capas do mapa eran unha píldora flotante arriba á dereita, e as
+   cifras que producen eran tres tarxetas apiladas abaixo á esquerda que se
+   vían unhas a través doutras. Son a mesma cousa e agora van xuntas dentro
+   do detalle, en columna, coa cifra debaixo do botón que a produce. */
+.atlas .zona-detalle .capas {
+  position: static;
+  display: flex; flex-wrap: wrap; gap: 5px;
+  padding: 0; margin-bottom: 18px;
+  border-radius: 0; background: none;
+}
+.atlas .zona-detalle .capas button {
+  padding: 6px 11px;
+  border: 1px solid var(--filete-feble); border-radius: 3px;
+  background: var(--papel);
+}
+.atlas .zona-detalle .capas button[aria-pressed="true"] {
+  border-color: var(--acento); color: var(--acento);
+}
+.atlas .zona-detalle .cifras {
+  padding: 14px 0 0; margin-top: 14px;
+  border-top: 1px solid var(--filete-feble);
+  border-radius: 0; background: none;
+}
+
+/* A porta á historia enteira era un botón solto pegado á barra do tempo, e
+   dúas veces esta semana quedou de dezanove píxeles de alto ou debaixo
+   doutra cousa. Agora é a última liña do seu panel. */
+.atlas .zona-detalle .abre-historia {
+  position: static;
+  display: block; width: 100%; margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--filete); border-radius: 3px;
+  background: var(--papel); color: var(--tinta-2);
+  font: inherit; font-size: 12.5px; cursor: pointer;
+}
+.atlas .zona-detalle .abre-historia:hover {
+  border-color: var(--acento); color: var(--acento);
+}
+
+/* A viaxe a 1956 xa non é un control solto na escena: é un modo da folla
+   de viaxar no tempo. */
+
+/* A liña do tempo estaba a dezaseis píxeles do bordo de abaixo da xanela e
+   a douscentos corenta e seis da esquerda, que era o ancho do rail. O rail
+   xa non existe e o bordo de abaixo agora é o pé, así que quedaba medio
+   cortada por el. Vai ancorada á escena, contra a súa esquina, e sen
+   redondear pola beira que toca. */
+.atlas .escena .tempo {
+  left: 0; bottom: 0; right: auto;
+  width: min(520px, 46vw); min-width: 300px;
+  border-radius: 0; border-top: 1px solid var(--filete-feble);
+  border-right: 1px solid var(--filete-feble);
+  background: var(--papel);
+}
+@media (max-width: 860px) {
+  .atlas .escena .tempo { width: auto; right: 0; border-right: 0; }
+}
+
+/* Quen apaga o movemento non ten por que agardar por unha columna que
+   desliza. Aparece e xa está. */
+@media (prefers-reduced-motion: reduce) {
+  .atlas .zona-detalle { transition: none; }
+}

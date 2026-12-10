@@ -1,0 +1,2829 @@
+/**
+ * A pantalla insignia. As posicións son as do handoff.
+ *
+ * Cada rexión leva a súa coordenada exacta do prototipo, e vai dita ao lado
+ * para que se poida comparar. O que non se copia son as trece repeticións do
+ * cristal: iso é `.cristal`, que xera `scripts/modos.py`.
+ *
+ * Todo o que hai aquí sae dun token dos modos. Ningunha cor escrita a man.
+ */
+
+.atlas {
+  /* O mapa é a páxina enteira: as rexións flotan sobre el. */
+  position: fixed; inset: 0;
+  display: block;
+  overflow: hidden;
+  background: var(--map-sea);
+  color: var(--ink);
+  font-family: var(--gal-sans);
+}
+.atlas .escena { position: absolute; inset: 0; }
+.atlas .mapa { position: absolute; inset: 0; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Arriba á esquerda: marca, contador, lentes   ·   top 16 · left 16 · 296
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* No escritorio non existe: as capas e a lenda seguen colgando da columna.
+   No teléfono é a folla de abaixo, e por iso hai un só sitio no código
+   onde mudan de posición. */
+.atlas .ins-baixo { display: contents; }
+
+.atlas .ins-esquerda {
+  position: absolute; top: 16px; left: 16px; bottom: 96px;
+  width: 296px; z-index: 20;
+  display: flex; flex-direction: column; gap: 10px;
+  /* A columna leva a marca, as capas e a lenda. O fondo de 96 px é o que
+     lle deixa sitio á escala; se as capas non caben, rolan elas. */
+  pointer-events: none;
+}
+.atlas .ins-esquerda > * { pointer-events: auto; }
+
+.atlas .ins-marca { padding: 10px 10px 10px 15px; }
+
+/* A cabeceira: ARQUIVO NÓS arriba e a lente acesa debaixo, nunha fila
+   enteira co nome á esquerda e as tres raias á dereita.
+
+   Antes ía todo nunha fila que dobraba só cando non cabía, e o resultado
+   era un salto que parecía un accidente: ás veces unha liña, ás veces
+   dúas coa segunda apertada contra a marxe. Dúas filas SEMPRE é unha
+   decisión, non un desbordamento. */
+.atlas .ins-cab {
+  display: grid; grid-template-columns: auto 1fr;
+  column-gap: 12px; align-items: center;
+}
+/* O logo: o mapa de Galicia feito cabeleira. Abrangue as dúas
+   filas de texto, que é o que lle dá presenza de marca. */
+.atlas .ins-logo {
+  width: 50px; height: 54px; object-fit: contain;
+  align-self: center;
+}
+.atlas .ins-cab-textos { min-width: 0; }
+/* A marca é o botón de casa: o logo e o rótulo devolven ao principio. */
+.atlas .ins-casa {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  border-radius: 12px; display: grid; place-items: center;
+  transition: transform .3s var(--mola);
+}
+.atlas .ins-casa:hover { transform: scale(1.06); }
+.atlas .ins-casa:active { transform: scale(.97); }
+.atlas .ins-cab .ins-lente-actual {
+  width: 100%; margin-top: 2px; margin-left: -8px;
+  justify-content: space-between;
+}
+.atlas .ins-wordmark {
+  /* `gap` e non un espazo no texto: o flex come os nós de espazo entre
+     os seus fillos, e o rótulo líase «ARQUIVONÓS». */
+  /* O recheo vertical non é estético: sen el o botón mide dezanove
+     píxeles de alto e a WCAG 2.2 pide vinte e catro para un obxectivo. */
+  margin: 0; padding: 3px 0; min-height: 26px;
+  display: flex; align-items: center; flex: none;
+  gap: .3em;
+  border: 0; background: none; cursor: pointer; text-align: left;
+  font-family: var(--gal-serif); font-size: 16px; font-weight: 400;
+  letter-spacing: .06em; color: var(--ink);
+}
+/* NÓS leva a cor da lente acesa: o nome do sitio dille a quen mira en que
+   parte do arquivo está. */
+.atlas .ins-wordmark span {
+  color: var(--accent-forte); font-weight: 600;
+  transition: color .4s var(--gal-mov-ui, ease);
+}
+
+/* O botón da lente: o nome na súa cor e as tres raias ao lado. É un só
+   botón, nome incluído, porque un nome que parece premible e non o é
+   ensina a non fiarse do resto. */
+.atlas .ins-lente-actual {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  min-height: 30px; padding: 3px 8px; border: 0; border-radius: 9px;
+  background: none; cursor: pointer; font: inherit;
+  transition: background var(--gal-mov-ui);
+}
+.atlas .ins-lente-actual:hover { background: var(--panel2); }
+/* O nome da lente EN GRANDE: é o que se está a
+   mirar, e pesa máis ca o propio wordmark. */
+.atlas .ins-lente-nome-actual {
+  font-family: var(--gal-serif); font-size: 18px; font-weight: 500;
+  color: var(--lente, var(--accent-forte));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  line-height: 1.15;
+}
+/* As tres raias, que se cruzan en X ao abrir: o botón di el mesmo que
+   agora pecha. */
+.atlas .ins-hamb {
+  flex: none; width: 14px; height: 12px; position: relative;
+}
+.atlas .ins-hamb i {
+  position: absolute; left: 0; right: 0; height: 1.6px; border-radius: 2px;
+  background: var(--ink-soft);
+  transition: transform .3s var(--mola), opacity .2s, top .3s var(--mola);
+}
+.atlas .ins-hamb i:nth-child(1) { top: 0; }
+.atlas .ins-hamb i:nth-child(2) { top: 5.2px; }
+.atlas .ins-hamb i:nth-child(3) { top: 10.4px; }
+.atlas .ins-lente-actual:hover .ins-hamb i { background: var(--ink); }
+.atlas .ins-hamb.aberto i:nth-child(1) { top: 5.2px; transform: rotate(45deg); }
+.atlas .ins-hamb.aberto i:nth-child(2) { opacity: 0; }
+.atlas .ins-hamb.aberto i:nth-child(3) { top: 5.2px; transform: rotate(-45deg); }
+
+/* As lentes: pastillas nunha columna, despregadas baixo a cabeceira. */
+.atlas .ins-lentes {
+  padding: 6px 0 0; margin-top: 8px;
+  border-top: 1px solid var(--hair);
+  display: flex; flex-direction: column; gap: 2px;
+  animation: ins-lenda-entra .28s var(--mola) both;
+}
+.atlas .ins-lentes button {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; width: 100%;
+  padding: 7px 10px 7px 12px;
+  border: 0; border-radius: 9px; background: none; cursor: pointer;
+  font: inherit; text-align: left; color: var(--ink-soft);
+  box-shadow: inset 2.5px 0 0 transparent;
+  transition: background var(--gal-mov-ui), color var(--gal-mov-ui),
+              box-shadow var(--gal-mov-ui);
+}
+.atlas .ins-lentes button:hover { background: var(--panel2); color: var(--ink); }
+.atlas .ins-lentes button[aria-current="page"] {
+  color: var(--ink);
+  box-shadow: inset 2.5px 0 0 var(--lente, var(--accent));
+  background: linear-gradient(90deg,
+    color-mix(in oklab, var(--lente, var(--accent)) 16%, transparent),
+    color-mix(in oklab, var(--lente, var(--accent)) 4%, transparent) 70%, transparent);
+}
+.atlas .ins-lente-nome { font-family: var(--gal-serif); font-size: 14px; }
+/* O símbolo da lente, debuxado a man: hórreo, torre, dolmen, vieira,
+   cunca, trisquel, dorna. Suave en repouso, enteiro na acesa. */
+.atlas .ins-lente-simbolo {
+  width: 28px; height: 24px; object-fit: contain; flex: none;
+  opacity: .55; transition: opacity var(--gal-mov-ui), transform .3s var(--mola);
+}
+.atlas .ins-lentes button:hover .ins-lente-simbolo { opacity: .85; }
+.atlas .ins-lentes button[aria-current="page"] .ins-lente-simbolo {
+  opacity: 1; transform: scale(1.08);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   As capas da lente, na columna da esquerda
+   ══════════════════════════════════════════════════════════════════════
+
+   Ocupan o sitio que deixaron a bandeira e o contador. Se non caben no
+   alto que queda, rolan elas dentro do seu cristal; a marca non se move. */
+.atlas .ins-capas {
+  min-height: 0; flex: 0 1 auto;
+  overflow: hidden auto; scrollbar-width: none;
+  padding: 6px; border-radius: 16px;
+  display: flex; flex-direction: column; gap: 1px;
+}
+.atlas .ins-capas::-webkit-scrollbar { display: none; }
+
+/* A capa márcase coa mesma linguaxe que todo o resto desta pantalla: o
+   tinte da súa cor, un fío do mesmo ton arredor e a letra en tinta. A
+   apagada queda en gris e o chip a media luz. Sen palanca: o estado xa se
+   le, e o control que só repite o que se ve é ruído. */
+.atlas .ins-interruptor {
+  flex: none; display: flex; align-items: center; gap: 9px;
+  width: 100%; min-height: 32px; padding: 5px 10px;
+  border: 0; border-radius: 9px; background: none;
+  cursor: pointer; font: inherit; text-align: left; color: var(--ink-soft);
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: background .35s var(--mola), color var(--gal-mov-ui),
+              box-shadow .35s var(--mola);
+}
+.atlas .ins-interruptor:hover { background: var(--panel2); color: var(--ink); }
+.atlas .ins-interruptor.aceso {
+  color: var(--ink);
+  background: color-mix(in oklab, var(--capa, var(--ink-soft)) 14%, transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklab, var(--capa, var(--ink-soft)) 38%, transparent);
+}
+/* Un resplandor breve do chip ao acender: o único adorno, e dura pouco. */
+.atlas .ins-interruptor.aceso .ins-chip-punto,
+.atlas .ins-interruptor.aceso .ins-chip-anel {
+  box-shadow: 0 0 7px
+    color-mix(in oklab, var(--capa, var(--ink-soft)) 55%, transparent);
+}
+.atlas .ins-interruptor-nome {
+  flex: 1; min-width: 0;
+  font-family: var(--gal-serif); font-size: 12.5px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* A cifra da capa, en rexistro: cantos elementos trae. */
+.atlas .ins-interruptor-conta {
+  flex: none; font-style: normal;
+  font-family: var(--gal-mono); font-size: 9.5px; color: var(--ink-soft);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.atlas .ins-interruptor.aceso .ins-interruptor-conta { color: var(--ink); }
+
+/* ══════════════════════════════════════════════════════════════════════
+   O fondo do mapa: tres símbolos en vertical, cos controis do mapa
+   ══════════════════════════════════════════════════════════════════════
+
+   Lámina, satélite ou relevo: tres opcións que se cambian dun golpe de
+   ollo, e por iso volven á cápsula (a folla facíaas máis lentas). A burbulla viaxa ata a escollida. */
+.atlas .ins-fondo {
+  position: relative; width: 44px;
+  display: grid; grid-auto-rows: 40px;
+  padding: 4px; border-radius: 999px;
+  overflow: hidden;
+}
+.atlas .ins-fondo-burb {
+  position: absolute; left: 4px; top: 4px;
+  width: 36px; height: 36px;
+  margin-top: 2px;
+  border-radius: 50%; background: var(--accent-forte);
+  transform: translateY(calc(var(--idx, 0) * 40px));
+  transition: transform .45s var(--mola), background .3s;
+}
+.atlas .ins-fondo button {
+  position: relative; z-index: 1;
+  width: 36px; height: 40px; padding: 0;
+  border: 0; background: none; cursor: pointer;
+  display: grid; place-items: center;
+  color: var(--ink-soft);
+  transition: color var(--gal-mov-ui);
+}
+.atlas .ins-fondo button:hover { color: var(--ink); }
+.atlas .ins-fondo button svg { width: 17px; height: 17px; }
+.atlas .ins-fondo button[aria-pressed="true"] { color: var(--panel); }
+
+/* ══════════════════════════════════════════════════════════════════════
+   O botón de viaxar no tempo: as épocas coas que comparar o mapa
+   ══════════════════════════════════════════════════════════════════════
+
+   UN botón destacado, coa cor forte da casa, que abre unha folla de
+   cristal coas épocas: a carta de Fontán, o voo americano, o SIGPAC e
+   as ortofotos PNOA ano a ano. */
+.atlas .ins-mapa { position: relative; }
+.atlas .ins-mapa-botn {
+  position: relative; width: 46px; height: 46px;
+  border: 0; border-radius: 15px; cursor: pointer;
+  display: grid; place-items: center;
+  background: var(--accent-forte); color: var(--panel);
+  box-shadow: 0 6px 18px color-mix(in oklab, var(--accent-forte) 38%, transparent);
+  transition: transform .3s var(--mola), box-shadow .3s;
+}
+.atlas .ins-mapa-botn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px color-mix(in oklab, var(--accent-forte) 46%, transparent);
+}
+.atlas .ins-mapa-botn.aberto { transform: scale(.95); }
+.atlas .ins-mapa-botn svg { width: 22px; height: 22px; }
+/* O badexo: cando hai unha comparación acesa, o botón dío aínda pechado. */
+.atlas .ins-mapa-badexo {
+  position: absolute; top: -3px; right: -3px;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--toxo-forte); border: 2px solid var(--panel);
+}
+
+/* A folla áncorase á XANELA, non ao botón: anclada ao botón, nunha
+   pantalla baixa a cabeceira saía por riba do bordo e cortábase. Con
+   `fixed` e un teito en vh nunca sae do lenzo; se non cabe, rola ela.
+
+   E o teito é a METADE da pantalla, non o que caiba. Coa lista enteira de
+   ortofotos a folla subía case ata arriba e comíase o mapa e a escala:
+   unha folla que tapa o que explica non explica nada. Se non colle,
+   rola. */
+/* ## A folla do tempo, sen barra
+   Medía trescentos de ancho e acoutábase a 42vh, así que nunha pantalla
+   normal rolaba: as tres épocas, o desplegable do PNOA e os dous modos de
+   comparación non caben en trescentos oitenta píxeles. Agora é máis ancha
+   e chega ata onde chegue a pantalla; a barra queda como último recurso
+   nunha pantalla moi baixa, e non como comportamento de todos os días. */
+.atlas .ins-mapa-folla {
+  position: fixed; right: 74px; bottom: 96px;
+  width: 348px; padding: 16px 16px 14px;
+  border-radius: 18px;
+  max-height: calc(100dvh - 132px); overflow: auto;
+  overscroll-behavior: contain; scrollbar-width: thin;
+  box-shadow: var(--shadow);
+  animation: ins-mapa-entra .3s var(--mola) both;
+}
+@keyframes ins-mapa-entra {
+  from { opacity: 0; transform: translateX(10px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+/* No teléfono a folla sobe do bordo, que é de onde saen as follas. */
+@keyframes ins-folla-sobe {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes ins-veo-entra { from { opacity: 0; } to { opacity: 1; } }
+.atlas .ins-mapa-micro {
+  margin: 0 0 3px; font-family: var(--gal-mono); font-size: 9px;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft);
+}
+.atlas .ins-mapa-micro.leve { margin: 12px 6px 6px; }
+
+/* A cabeceira da folla: dise a que se ven antes de dar nada que premer. */
+.atlas .ins-mapa-cab {
+  padding: 0 4px 8px; margin-bottom: 8px;
+  border-bottom: 1px solid var(--edge);
+}
+.atlas .ins-mapa-cab h4 {
+  margin: 0 0 3px; font-family: var(--gal-serif); font-weight: 500;
+  font-size: 16px; color: var(--ink); line-height: 1.2;
+}
+.atlas .ins-mapa-nota {
+  margin: 0; font-size: 10.5px; line-height: 1.45; color: var(--ink-soft);
+}
+
+/* As épocas, como unha regua do tempo: o ano en serifa grande á esquerda,
+   un fío vertical que as enfía, e a pinga do estado á dereita. */
+/* O aviso do voo parcial. Vai dentro da lista de épocas e antes delas,
+   que é onde se está a escoller. */
+.atlas .ins-mapa-aviso {
+  margin: 2px 0 10px; font-size: var(--t1); line-height: 1.45;
+  color: var(--ink-soft);
+}
+.atlas .ins-epocas { position: relative; padding-top: 2px; }
+.atlas .ins-epoca {
+  position: relative;
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; padding: 6px 9px 6px 6px;
+  border: 0; border-radius: 11px; background: none; cursor: pointer;
+  text-align: left; color: var(--ink); font: inherit;
+  transition: background var(--gal-mov-ui);
+}
+.atlas .ins-epoca:hover { background: var(--panel2); }
+.atlas .ins-epoca[aria-checked="true"] {
+  background: color-mix(in oklab, var(--accent-forte) 10%, transparent);
+}
+.atlas .ins-epoca-ano {
+  flex: none; width: 50px; text-align: right;
+  font-family: var(--gal-serif); font-size: 17px; font-weight: 500;
+  color: var(--accent-forte); line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.atlas .ins-epoca-texto { flex: 1; display: grid; gap: 1px; min-width: 0; }
+.atlas .ins-epoca-texto b { font-size: 12.5px; font-weight: 600; line-height: 1.25; }
+.atlas .ins-epoca-texto small {
+  font-size: 10.5px; color: var(--ink-soft); line-height: 1.35;
+}
+/* A pinga: o estado de radio, dito con forma e non só con fondo. */
+.atlas .ins-mapa-pinga {
+  width: 8px; height: 8px; flex: none; border-radius: 50%;
+  border: 1.5px solid var(--edge);
+  transition: background var(--gal-mov-ui), border-color var(--gal-mov-ui),
+    box-shadow var(--gal-mov-ui);
+}
+.atlas .ins-epoca[aria-checked="true"] .ins-mapa-pinga {
+  background: var(--accent-forte); border-color: var(--accent-forte);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-forte) 22%, transparent);
+}
+
+/* O botón de saída: quitar a comparación e volver ao mapa enteiro. */
+.atlas .ins-mapa-quitar {
+  width: 100%; margin-top: 8px; padding: 7px 0;
+  border: 1px solid var(--edge); border-radius: 999px;
+  background: none; cursor: pointer; font: inherit;
+  font-size: 12px; font-weight: 600; color: var(--ink-soft);
+  transition: color var(--gal-mov-ui), border-color var(--gal-mov-ui);
+}
+.atlas .ins-mapa-quitar:hover {
+  color: var(--ink); border-color: var(--accent-forte);
+}
+/* Como se ve a comparación: dúas opcións co seu debuxo, o vello
+   deslizador do «mesmo sitio» convertido en decisión. */
+/* Un segmentado de dous, non dúas filas. */
+.atlas .ins-modo {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  padding: 4px; margin-bottom: 9px;
+  border-radius: 12px; background: var(--panel2);
+}
+.atlas .ins-modo-op {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  width: 100%; padding: 7px 6px;
+  border: 0; border-radius: 9px; background: none; cursor: pointer;
+  color: var(--ink-soft); font: inherit;
+  transition: background var(--gal-mov-ui), color var(--gal-mov-ui);
+}
+.atlas .ins-modo-op b { font-size: 11.5px; font-weight: 600; }
+.atlas .ins-modo-op:hover { color: var(--ink); }
+.atlas .ins-modo-op[aria-checked="true"] {
+  background: var(--panel); color: var(--ink);
+  box-shadow: 0 1px 3px color-mix(in oklab, var(--scrim) 12%, transparent);
+}
+.atlas .ins-modo-op > svg {
+  width: 17px; height: 17px; flex: none; color: currentColor;
+}
+.atlas .ins-modo-op[aria-checked="true"] > svg { color: var(--accent-forte); }
+
+.atlas .ins-modo-op[aria-checked="true"] .ins-mapa-pinga {
+  background: var(--accent-forte); border-color: var(--accent-forte);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-forte) 22%, transparent);
+}
+
+/* As ortofotos PNOA van nun despregable, non en pastillas: once anos en
+   fila eran ruído. */
+.atlas .ins-epoca-pnoa { cursor: pointer; }
+.atlas .ins-epoca-pnoa.acesa {
+  background: color-mix(in oklab, var(--accent-forte) 10%, transparent);
+}
+.atlas .ins-despregable { position: relative; flex: none; }
+.atlas .ins-despregable select {
+  -webkit-appearance: none; appearance: none;
+  padding: 6px 24px 6px 11px;
+  border: 1px solid var(--edge); border-radius: 10px;
+  background: transparent; cursor: pointer;
+  font-family: var(--gal-mono); font-size: 10.5px; color: var(--ink);
+  transition: border-color var(--gal-mov-ui);
+}
+.atlas .ins-despregable select:hover,
+.atlas .ins-despregable select:focus-visible {
+  border-color: var(--accent-forte); outline: none;
+}
+.atlas .ins-despregable > svg {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  width: 11px; height: 11px; color: var(--ink-soft); pointer-events: none;
+}
+
+/* O selo do modo enteiro: co mapa cuberto pola época non hai divisor que
+   o diga, e o que se ve ten que dicirse. */
+.atlas .ins-epoca-selo {
+  position: absolute; top: 14px; left: 50%; z-index: 26;
+  transform: translateX(-50%);
+  font-family: var(--gal-mono); font-size: 9.5px; white-space: nowrap;
+  background: var(--glass); border: 1px solid var(--edge);
+  border-radius: 999px; padding: 4px 12px; color: var(--ink);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+
+/* O chip: cor E forma. A forma non é decoración, é como se debuxa a capa
+   no mapa, así que quen non distinga a cor ten aínda a forma, e quen si a
+   distinga sabe ademais que vai ver. */
+.atlas .ins-chip {
+  width: 12px; height: 12px; flex: none;
+  opacity: .5; transition: opacity var(--gal-mov-ui);
+}
+.atlas .ins-interruptor.aceso .ins-chip { opacity: 1; }
+.atlas .ins-chip-punto {
+  border-radius: 50%; background: var(--capa, var(--ink-soft));
+  width: 9px; height: 9px; margin: 0 1.5px;
+}
+.atlas .ins-chip-anel {
+  border-radius: 50%; border: 2px solid var(--capa, var(--ink-soft));
+  width: 9px; height: 9px; margin: 0 1.5px;
+}
+.atlas .ins-chip-liña {
+  height: 2.5px; align-self: center;
+  background: var(--capa, var(--ink-soft)); border-radius: 2px;
+}
+.atlas .ins-chip-mancha {
+  border-radius: 2px; height: 9px; align-self: center;
+  background: linear-gradient(90deg,
+    color-mix(in oklab, var(--capa, var(--ink-soft)) 15%, transparent), var(--capa, var(--ink-soft)));
+}
+.atlas .ins-chip-raster {
+  border-radius: 2px; height: 9px; align-self: center;
+  background: repeating-linear-gradient(45deg,
+    var(--capa, var(--ink-soft)) 0 2px, transparent 2px 4px);
+}
+
+/* A lista pregada: unha soa fila coa capa acesa. Coa capa acesa a lenda
+   que a explica adoita ser longa, e a columna das capas quedaba
+   espremida amosando unha fila solta que non era a acesa. */
+.atlas .ins-capas-pregada {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 11px 12px; border: 0; border-radius: 14px;
+  cursor: pointer; font: inherit; text-align: left; color: var(--ink);
+  box-shadow: inset 2.5px 0 0 var(--capa, var(--accent));
+  transition: background var(--gal-mov-ui);
+  animation: ins-lenda-entra .28s var(--mola) both;
+}
+.atlas .ins-capas-pregada:hover { background: var(--panel2); }
+.atlas .ins-capas-nome {
+  flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.atlas .ins-capas-pregada > svg {
+  width: 16px; height: 16px; flex: none; color: var(--ink-soft);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   A lenda da capa que manda   ·   enriba da píldora
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* Vive na columna da esquerda, debaixo das capas: explícase xusto onde se
+   acende. Non medra nin rola: se a columna queda curta, quen cede son as
+   capas, porque unha lenda a medias non explica nada. */
+.atlas .ins-lenda {
+  flex: none;
+  padding: 11px 14px 10px; border-radius: 14px;
+  animation: ins-lenda-entra .32s var(--mola) both;
+  /* ## Aquí NON hai barra de rolar
+     Chegou a habela, e foi un erro: rolar dentro dun cadro flotante que
+     vai enriba do mapa non se ve, non se descobre e róuballe a roda ao
+     mapa. Agora a lenda ten dous andares e o de abaixo pídese; se aínda
+     así non collese, o que hai que facer é escribir menos. */
+  overflow: visible;
+  /* A orixe da escala vai arriba á esquerda: se se encolle, encóllese cara
+     abaixo e cara á dereita, que é onde hai sitio. */
+  transform-origin: top left;
+}
+/* A animación remata en `scale(var(--lenda-escala))` e non en `none`.
+   Non é un adorno: unha animación con `both` deixa posto o seu transform
+   final e gaña sobre o estilo en liña, así que a escala que mide o
+   compoñente non se aplicaba nunca. Pásase por variable e así conviven. */
+@keyframes ins-lenda-entra {
+  from { opacity: 0;
+         transform: translateY(10px) scale(var(--lenda-escala, 1)); }
+  to { opacity: 1; transform: scale(var(--lenda-escala, 1)); }
+}
+
+/* A lenda premible: cada entrada acende só o seu camiño no mapa. */
+.atlas .ins-lenda-premible {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 2px 5px; margin: -2px -5px;
+  border: 0; border-radius: 7px; background: none; cursor: pointer;
+  font: inherit; color: inherit; text-align: left;
+  transition: background var(--gal-mov-ui);
+}
+.atlas .ins-lenda-premible:hover { background: var(--panel2); }
+.atlas .ins-lenda-premible.acesa {
+  background: color-mix(in oklab, var(--accent-forte) 14%, transparent);
+  font-weight: 600;
+}
+/* As que non son a escollida esmorecen, para que a escollida cante. */
+.atlas .ins-lenda-puntos li.apagada { opacity: .38; }
+.atlas .ins-lenda-todas {
+  margin-left: 8px; padding: 2px 8px;
+  border: 1px solid var(--edge); border-radius: 999px;
+  background: none; cursor: pointer; font: inherit;
+  font-family: var(--gal-mono); font-size: 8.5px;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft);
+  transition: color var(--gal-mov-ui), border-color var(--gal-mov-ui);
+}
+.atlas .ins-lenda-todas:hover {
+  color: var(--ink); border-color: var(--accent-forte);
+}
+
+.atlas .ins-lenda-titulo {
+  margin: 0 0 8px; font-family: var(--gal-serif); font-size: 13px;
+  color: var(--ink);
+}
+.atlas .ins-lenda-cores {
+  display: flex; height: 8px; border-radius: 99px; overflow: hidden;
+  min-width: 250px;
+}
+.atlas .ins-lenda-cores i { flex: 1; display: block; }
+.atlas .ins-lenda-pes {
+  display: flex; margin-top: 4px;
+  font-family: var(--gal-mono); font-size: 8.5px; color: var(--ink-soft);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.atlas .ins-lenda-pes span { flex: 1; text-align: center; }
+.atlas .ins-lenda-puntos {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 4px 14px;
+}
+.atlas .ins-lenda-puntos li {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 11.5px; color: var(--ink);
+}
+/* A lenda longa (os dez camiños) vai a dúas columnas aliñadas, coa última
+   entrada (a rede europea) a todo o ancho, que é a que pecha a lectura. */
+/* Dez entradas nunha lenda que xa non rola: apértanse. É a única lista
+   longa que hai, e con ela a lenda dos camiños medía catrocentos oitenta
+   e chocaba coa escala nunha pantalla de seiscentos trinta de alto. */
+.atlas .ins-lenda-duas {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px;
+  font-size: 11px;
+}
+.atlas .ins-lenda-duas li { display: flex; }
+.atlas .ins-lenda-duas li:last-child {
+  grid-column: 1 / -1; margin-top: 3px; padding-top: 7px;
+  border-top: 1px solid var(--hair);
+}
+.atlas .ins-lenda-bolo {
+  width: 9px; height: 9px; border-radius: 50%; flex: none;
+}
+.atlas .ins-lenda-liña {
+  width: 16px; height: 2.5px; border-radius: 2px; flex: none;
+}
+.atlas .ins-lenda-nota {
+  margin: 8px 0 0; max-width: 420px;
+  font-size: 10.5px; line-height: 1.5; color: var(--ink-soft);
+}
+
+/* ── Escoller un ano dentro da capa ───────────────────────────────────
+   Pastillas pequenas e apretadas: son catro ou cinco e teñen que caber
+   nunha liña sen facer ruído. A acesa lévao dito coa tinta e co aro, que
+   é a mesma gramática que os chips das capas. */
+.atlas .ins-lenda-anos {
+  display: flex; flex-wrap: wrap; gap: 4px; margin-top: 9px;
+}
+.atlas .ins-lenda-anos button {
+  padding: 3px 9px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--edge); background: none;
+  font-family: var(--gal-mono); font-size: 9.5px; color: var(--ink-soft);
+  font-variant-numeric: tabular-nums lining-nums;
+  transition: color var(--gal-mov-ui), border-color var(--gal-mov-ui),
+              background var(--gal-mov-ui);
+}
+.atlas .ins-lenda-anos button:hover {
+  color: var(--ink); border-color: var(--accent-forte);
+}
+.atlas .ins-lenda-anos button.acesa {
+  color: var(--ink); border-color: var(--accent-forte);
+  background: color-mix(in oklab, var(--accent-forte) 12%, transparent);
+}
+
+/* ── O que a lenda ten que dicir ──────────────────────────────────────
+   Catro bloques e catro tratos distintos, porque non son a mesma clase de
+   frase: o que é vai en tinta e primeiro; por que importa vai rotulado,
+   que é o que fai que se lea e non se salte; o aviso leva unha liña de
+   cor á esquerda porque é o que impide entender mal o mapa; e o pé, coa
+   fonte e o ano, vai en monoespaciada e apagado, coma unha ficha. */
+.atlas .ins-lenda-que {
+  margin: 9px 0 0; max-width: 420px;
+  font-size: 11.5px; line-height: 1.55; color: var(--ink);
+}
+.atlas .ins-lenda-porque,
+.atlas .ins-lenda-aviso {
+  margin: 8px 0 0; max-width: 420px;
+  font-size: 10.5px; line-height: 1.5; color: var(--ink-soft);
+}
+.atlas .ins-lenda-aviso {
+  padding-left: 9px;
+  border-left: 2px solid color-mix(in oklab, var(--c-aviso) 60%, transparent);
+}
+.atlas .ins-lenda-rotulo {
+  display: block; margin-bottom: 2px;
+  font-family: var(--gal-mono); font-size: 8px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--accent-forte);
+}
+.atlas .ins-lenda-aviso .ins-lenda-rotulo { color: var(--c-aviso); }
+.atlas .ins-lenda-fonte {
+  display: flex; flex-wrap: wrap; gap: 4px 8px;
+  margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--hair);
+  font-family: var(--gal-mono); font-size: 8.5px; line-height: 1.45;
+  letter-spacing: .04em; color: var(--ink-soft); max-width: 420px;
+}
+.atlas .ins-lenda-fonte em {
+  font-style: normal; color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ── O andar de abaixo ────────────────────────────────────────────────
+   Ábrese e péchase co mesmo botón, e ao abrilo o Atlas prega a lista de
+   capas: son as dúas cousas desta columna e abertas as dúas non collen.
+   O botón vai ao pé, en mono e pequeno, e a frecha xira: é o mesmo xesto
+   que xa hai nas portas da fala e no chip de capas pregado. */
+.atlas .ins-lenda-mais { animation: ins-lenda-mais-entra .3s var(--mola) both; }
+@keyframes ins-lenda-mais-entra {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+.atlas .ins-lenda-mais-botn {
+  display: inline-flex; align-items: center; gap: 5px;
+  /* Vinte e catro píxeles de alto mínimo: é o que pide a WCAG 2.2 para un
+     obxectivo, e a sonda de accesibilidade contábao como incumprimento
+     con vinte e un. */
+  margin-top: 9px; padding: 6px 12px 6px 13px; min-height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--edge); background: none; cursor: pointer;
+  font-family: var(--gal-mono); font-size: 9px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--ink-soft);
+  transition: color var(--gal-mov-ui), border-color var(--gal-mov-ui);
+}
+.atlas .ins-lenda-mais-botn:hover {
+  color: var(--ink); border-color: var(--accent-forte);
+}
+.atlas .ins-lenda-mais-botn svg {
+  width: 11px; height: 11px;
+  transition: transform .26s var(--mola);
+}
+.atlas .ins-lenda-mais-botn.aberta { color: var(--accent-forte); }
+.atlas .ins-lenda-mais-botn.aberta svg { transform: rotate(180deg); }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Arriba á dereita: as utilidades   ·   top 16 · right 16
+   ══════════════════════════════════════════════════════════════════════ */
+
+.atlas .ins-utilidades {
+  position: absolute; top: 16px; right: 16px; z-index: 20;
+  display: flex; align-items: center; gap: 8px;
+  transition: right .3s cubic-bezier(.2, 0, .2, 1);
+}
+/* Cando o dossier se abre, as utilidades apártanse en vez de quedar
+   debaixo del. 420 do dossier máis 16 de marxe. */
+.atlas .ins-utilidades.apartado { right: 436px; }
+
+.atlas .ins-busca {
+  display: flex; align-items: center; gap: 8px;
+  height: 34px; padding: 0 12px; min-width: 210px;
+  cursor: text; font: inherit; font-size: 11px; color: var(--ink-soft);
+}
+.atlas .ins-busca:hover { border-color: var(--accent); }
+.atlas .ins-busca svg { width: 13px; height: 13px; flex: none; }
+.atlas .ins-busca span { flex: 1; text-align: left; }
+.atlas .ins-busca kbd {
+  font-family: var(--gal-mono); font-size: 9px;
+  border: 1px solid var(--hair); border-radius: 2px; padding: 1px 4px;
+}
+
+.atlas .ins-icona {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  cursor: pointer; color: var(--ink); padding: 0;
+}
+.atlas .ins-icona svg { width: 16px; height: 16px; }
+.atlas .ins-icona:hover { border-color: var(--accent); }
+.atlas .ins-icona.aceso { background: var(--accent-forte); color: #fff; }
+
+/* Os segmentos de modo de cor xa non existen: retirouse o escuro e
+   o arquivo, así que non hai nada entre o que escoller. */
+
+/* ══════════════════════════════════════════════════════════════════════
+   Abaixo á dereita: os controis   ·   bottom 88 · right 16
+   ══════════════════════════════════════════════════════════════════════ */
+
+.atlas .ins-controis {
+  position: absolute; bottom: 88px; right: 16px; z-index: 30;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  transition: right .3s cubic-bezier(.2, 0, .2, 1);
+}
+.atlas .ins-controis.apartado { right: 436px; }
+
+.atlas .ins-zoom {
+  display: flex; flex-direction: column; overflow: hidden; padding: 0;
+  border-radius: 12px;
+}
+.atlas .ins-zoom button {
+  width: 34px; height: 32px; border: 0; background: none; cursor: pointer;
+  color: var(--ink); font: inherit; font-size: 17px; display: grid;
+  place-items: center;
+}
+.atlas .ins-zoom button svg { width: 16px; height: 16px; }
+.atlas .ins-zoom button + button { border-top: 1px solid var(--edge); }
+.atlas .ins-zoom button:hover { background: var(--panel2); }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Abaixo á esquerda: escala e atribución   ·   bottom 100 e 80 · left 16
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* Na esquina de abaixo de todo, que é onde un mapa garda a súa escala.
+
+   As dúas pezas levan un peto de cristal detrás: sen el, a regra e a
+   atribución líanse ben sobre a lámina pero desaparecían sobre a foto do
+   satélite, e unha escala que só se ve á metade das veces non é escala. */
+.atlas .ins-escala {
+  position: absolute; bottom: 12px; left: 16px; z-index: 21;
+  pointer-events: none; max-width: 380px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+}
+.atlas .ins-regra {
+  display: flex; align-items: center; gap: 7px;
+  padding: 4px 9px; border-radius: 9px;
+  background: var(--glass); border: 1px solid var(--edge);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.atlas .ins-regra i {
+  display: block; height: 6px;
+  border: 1px solid var(--ink); border-top: 0;
+  opacity: .75;
+}
+.atlas .ins-regra span {
+  font-family: var(--gal-mono); font-size: 9px; color: var(--ink);
+  white-space: nowrap;
+}
+.atlas .ins-atrib {
+  margin: 0; font-size: 8.5px; line-height: 1.4; color: var(--ink);
+  padding: 3px 9px; border-radius: 9px;
+  background: var(--glass); border: 1px solid var(--edge);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  min-height: 26px; display: flex; align-items: center;
+}
+
+/* A lingüeta que devolve a folla pechada. Pechar o dossier era unha porta
+   dun só sentido: para volver había que adiviñar que se abría cambiando
+   de lente. Vive pegada ao bordo dereito, redondeada só pola esquerda
+   porque é o lado que non toca o bordo, coma o propio dossier. */
+.atlas .ins-lingueta {
+  /* Pegada ao alto, debaixo da barra de busca: ao medio dáballe co botón
+     de viaxar no tempo, e o lado dereito de arriba está baleiro. Os 62 px
+     déixanlle doce ao aire por debaixo das utilidades, que rematan no 50:
+     o mesmo respiro que hai entre as tarxetas da columna esquerda. */
+  position: absolute; top: 62px; right: 0; z-index: 32;
+  display: flex; align-items: center; gap: 9px;
+  padding: 16px 9px 16px 11px;
+  border: 0; border-radius: 16px 0 0 16px;
+  cursor: pointer; font: inherit; color: var(--ink-soft);
+  writing-mode: vertical-rl;
+  /* Un fío da cor da lente pola beira esquerda: di de que sección é a
+     folla que vai abrir antes de lela. */
+  box-shadow: inset 2.5px 0 0 var(--accent-forte), var(--shadow);
+  transition: color .28s var(--gal-mov-ui), transform .38s var(--mola),
+              padding .32s var(--mola);
+  animation: ins-lingueta-entra .5s var(--mola) both;
+}
+.atlas .ins-lingueta:hover {
+  color: var(--ink); transform: translateX(-3px); padding-left: 15px;
+}
+.atlas .ins-lingueta:active { transform: translateX(-1px); }
+.atlas .ins-lingueta svg {
+  width: 14px; height: 14px; rotate: 90deg;
+  transition: transform .38s var(--mola);
+}
+.atlas .ins-lingueta:hover svg { transform: translateY(-3px); }
+.atlas .ins-lingueta span {
+  font-family: var(--gal-serif); font-size: 13px; letter-spacing: .04em;
+}
+@keyframes ins-lingueta-entra {
+  from { opacity: 0; transform: translateX(20px); }
+  60% { opacity: 1; transform: translateX(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   O dossier   ·   dereita · 420 px · redondeado só pola esquerda
+   ══════════════════════════════════════════════════════════════════════ */
+
+.atlas .ins-dossier {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 420px; z-index: 40;
+  display: flex; flex-direction: column;
+  /* Papel opaco, non cristal: é a superficie de lectura, e sobre o
+     satélite o cristal tinguíase de verde e a cabeceira fixa lía como
+     outra textura pegada enriba. Nun papel opaco a cabeceira é o mesmo
+     papel, e o texto le igual de ben sobre calquera fondo. */
+  background: var(--panel);
+  box-shadow: -14px 0 44px color-mix(in oklab, var(--scrim) 70%, transparent);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform .32s cubic-bezier(.2, 0, .2, 1), visibility .32s;
+}
+.atlas .ins-dossier.aberto { transform: none; visibility: visible; }
+
+.atlas .ins-pechar {
+  position: absolute; top: 12px; right: 12px; z-index: 4;
+  width: 30px; height: 30px; border-radius: 8px;
+  border: 1px solid var(--edge); background: var(--panel);
+  color: var(--ink-soft); font-size: 17px; line-height: 1; cursor: pointer;
+}
+.atlas .ins-pechar:hover { color: var(--ink); }
+
+/* Sen recheo enriba: o primeiro que haxa dentro (a cabeceira fixa dun
+   panel, o heroe da tarxeta) pon o seu, e así a cabeceira pegada non
+   deixa ningunha fenda por riba pola que se vexa a lista rolando. */
+.atlas .ins-dossier-corpo {
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  padding: 0 22px 28px;
+}
+.atlas .ins-evidencia .ins-dossier-corpo { padding-top: 20px; }
+
+/* A cabeceira dun panel lateral queda fixa: o que rola é a lista.
+
+   Rolando a lista dos destacados, o título e a advertencia sobre o que
+   as cifras NON significan marchaban cos primeiros lugares, e esa
+   advertencia é a metade do panel.
+
+   A primeira versión disto era un cristal cun filete enriba do cristal do
+   dossier, e sobre o satélite líase como dúas texturas: unha tarxeta
+   branca pegada dentro doutra. Agora non é unha caixa: é o mesmo papel do
+   panel, esvaecéndose cara á lista. Onde está o texto é opaco de todo, e
+   a lista apaga por debaixo del sen que haxa ningún bordo que cruzar. */
+.atlas .panel-intro {
+  position: sticky; top: 0; z-index: 3;
+  margin: 0 -22px 8px; padding: 20px 56px 26px 22px;
+  /* O esvaecemento vive enteiro dentro do recheo inferior: o texto pisa
+     sempre papel opaco, e o que se esvaece é o oco baleiro de debaixo.
+     Coa parada en porcentaxe, a última liña quedaba na zona translúcida e
+     a lista líase a través dela. */
+  background: linear-gradient(to bottom,
+    var(--panel) 0, var(--panel) calc(100% - 24px), transparent 100%);
+}
+.atlas .panel-intro .intro { margin-bottom: 0; }
+/* Cando enriba hai unha imaxe de arte, a cabeceira non a pisa: só se
+   pega ao chegar arriba. */
+.atlas .arte + .panel-intro { margin-top: 0; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Pantalla estreita
+   ══════════════════════════════════════════════════════════════════════
+   Un dossier de 420 px nun teléfono de 390 é máis ancho ca o teléfono, e
+   tres rexións de cristal á esquerda tápano enteiro. Aquí a marca queda
+   reducida, as capas van dentro do dossier e este sobe desde abaixo. */
+/* Os rótulos que só se ven no teléfono. No escritorio hai `title` e hai
+   rato, e o texto sobra; nun teléfono non hai nin unha cousa nin a outra,
+   e unha icona soa é unha adiviña. */
+.atlas .ins-rotulo { display: none; }
+/* As tres pezas que só existen no teléfono. Escríbense apagadas aquí, e
+   acéndeas o bloque do teléfono máis abaixo:
+
+     · a cabeceira das capas, que di cantas hai e cal está acesa. No
+       escritorio a columna xa amosa a lista enteira e a cabeceira sería
+       un título que repite o que se ve.
+     · a pinga da cor da lente na barra da marca. No escritorio o nome da
+       lente vai na súa cor e non fai falta.
+     · o rótulo da lingüeta. No escritorio a lingüeta di o nome da
+       sección, que alí non se repite en ningún outro sitio. */
+.atlas .ins-capas-cab,
+.atlas .ins-lente-pinga,
+.atlas .ins-lingueta-movil { display: none; }
+
+/* E a asa das follas. No escritorio non hai follas de abaixo: as capas son
+   unha columna e a ficha unha parede que vai de arriba abaixo, así que non
+   hai alto que regular. Apagada de todo e non só invisible, para que non a
+   atope quen navega co tabulador. */
+.atlas .ins-asa { display: none; }
+/* O veo da folla do tempo tampouco: no escritorio esa folla é un menú que
+   sae do seu botón e cabe ao lado sen tapar nada. */
+.atlas .ins-mapa-veo, .atlas .ins-mapa-x { display: none; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   O TELÉFONO
+   ══════════════════════════════════════════════════════════════════════
+
+   ## O que había, medido
+
+   Nun iPhone 13 (390×664 útiles) as pezas fixas ocupaban **374 píxeles,
+   o cincuenta e seis por cento da pantalla**: a marca soa medía 111, a
+   lista de capas 184 e a escala 45. E a lenda non se vía porque estaba
+   apagada con `display: none`, que é o xeito máis rápido de resolver un
+   problema de sitio e o peor: a capa acendíase e non había maneira de
+   saber que significaba a cor.
+
+   ## O que hai agora
+
+   O patrón de calquera aplicación de mapas, e non por copiar senón porque
+   é o único que funciona nunha man:
+
+     1. **O mapa é a pantalla.** Non hai nada flotando no medio.
+     2. **Unha barra de arriba dunha soa fila**: a marca, a lente acesa e
+        as tres raias. Cincuenta e seis píxeles, non cento once.
+     3. **Unha folla pegada ao bordo de abaixo** coas capas e a lenda, ao
+        alcance do polgar. As capas van nunha fila que rola de lado, que é
+        como se escolle nun teléfono, e non nunha lista de sete filas.
+     4. **Os controis do mapa flotan xusto por riba da folla**, e a folla
+        di canto mide nunha variable para que non haxa que adiviñalo.
+
+   O mapa pasa de 290 píxeles de alto a máis de 470. */
+@media (max-width: 860px) {
+  /* O alto da folla de abaixo. Escríbeo o Atlas medíndoa, pero declárase
+     aquí cun valor de partida: mentres non mida (o primeiro pintado), o
+     que flota xa está no seu sitio en vez de saltar. */
+  .atlas { --baixo: 180px; --barra: 60px; }
+
+  /* A columna deixa de ser columna: as súas tres pezas colócanse soas,
+     dúas arriba e unha abaixo. Non se toca o DOM. */
+  .atlas .ins-esquerda {
+    position: static; width: auto; display: contents;
+  }
+
+  /* ── 1. A barra de arriba ─────────────────────────────────────────
+     Unha fila e non dúas: o logo, o nome, a lente e as raias. O nome da
+     lente vai ao carón do wordmark e non debaixo. */
+  .atlas .ins-marca {
+    position: fixed; top: 8px; left: 8px; right: 8px; z-index: 22;
+    padding: 6px 6px 6px 10px; border-radius: 16px;
+    pointer-events: auto;
+  }
+  .atlas .ins-cab {
+    grid-template-columns: auto 1fr; column-gap: 10px; align-items: center;
+  }
+  .atlas .ins-cab-textos {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; min-width: 0;
+  }
+  .atlas .ins-logo { width: 30px; height: 32px; }
+  .atlas .ins-casa { padding: 2px; }
+  .atlas .ins-wordmark { padding-block: 6px; font-size: 14px; }
+
+  /* ## A lente deixa de ser un oco e pasa a ser unha cápsula
+     Era un botón estirado a todo o ancho que sobraba: o nome pegado á
+     esquerda, as tres raias pegadas á dereita e trinta píxeles de nada no
+     medio. Un botón do que non se ve o bordo e que ten un burato dentro
+     non parece un botón, parece un erro de maquetación.
+
+     Agora é unha cápsula do tamaño do que leva dentro: a pinga da cor, o
+     nome e as raias, xuntos e sen ocos. E o nome vai en tinta normal e a
+     catorce, non na cor da lente a trece: aquel verde claro sobre cristal
+     líase como texto desactivado. */
+  .atlas .ins-cab .ins-lente-actual {
+    width: auto; flex: 0 1 auto; margin: 0;
+    justify-content: flex-end; gap: 9px;
+    min-height: 44px; padding: 4px 11px 4px 12px;
+    border-radius: 999px; background: var(--panel2);
+  }
+  .atlas .ins-lente-pinga {
+    display: block; flex: none;
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--lente, var(--accent-forte));
+  }
+  .atlas .ins-lente-nome-actual {
+    font-size: 14px; color: var(--ink); max-width: 30vw;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .atlas .ins-hamb { width: 19px; height: 13px; }
+  .atlas .ins-hamb i { background: var(--ink); }
+  .atlas .ins-hamb i:nth-child(2) { top: 5.7px; }
+  .atlas .ins-hamb i:nth-child(3) { top: 11.4px; }
+  .atlas .ins-hamb.aberto i:nth-child(1),
+  .atlas .ins-hamb.aberto i:nth-child(3) { top: 5.7px; }
+
+  /* As sete lentes en dúas columnas: en columna única saían sete filas e
+     había que rolar dentro dun despregable, que nunca é boa idea. */
+  .atlas .ins-lentes {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    padding-top: 8px;
+  }
+  .atlas .ins-lentes button { min-height: 44px; }
+
+  /* ── 2. A folla de abaixo ─────────────────────────────────────────
+     Aquí vive todo o que se pode facer co mapa. Non rola a folla enteira:
+     rolan as capas de lado e, se a lenda medra, rola ela por dentro cun
+     teito xeneroso. O `dvh` é importante: coa barra do navegador dentro
+     e fóra, `vh` mide mal e a folla saíase por abaixo. */
+  .atlas .ins-baixo {
+    display: flex; flex-direction: column; gap: 8px;
+    position: fixed; z-index: 21;
+    left: 0; right: 0;
+    /* A barra de abaixo medra co recorte da pantalla (o indicador do
+       teléfono), así que a folla ten que subir o mesmo: escrito só como
+       `var(--barra)` metíaselle debaixo nos teléfonos que o teñen. */
+    bottom: calc(var(--barra, 61px) + env(safe-area-inset-bottom, 0px));
+    /* Coa lenda aberta a folla non pode comer máis da metade: por riba
+       dela aínda teñen que caber a escala, as utilidades e os controis.
+       `--alto-man` é o que lle dea o dedo na asa, e manda sobre todo isto:
+       cando alguén decide o alto dunha caixa, a caixa fai o que lle
+       digan. */
+    height: var(--alto-man, auto);
+    max-height: var(--alto-man, 46dvh);
+    padding: 0 12px 12px;
+    border-radius: 20px 20px 0 0;
+    background: color-mix(in oklab, var(--panel) 92%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border-top: 1px solid var(--edge);
+    box-shadow: 0 -10px 34px color-mix(in oklab, var(--scrim) 26%, transparent);
+    pointer-events: auto;
+    /* A folla NON rola: rola a lenda por dentro. Se rolase a folla, ao
+       abrir a lenda a fila de capas subía e desaparecía, e as capas son a
+       navegación: teñen que estar sempre onde estaban. */
+    overflow: hidden;
+  }
+  /* ## A asa, que agora arrastra de verdade
+     Era un `::before` de catro píxeles que non facía nada. Tiña a forma
+     que teñen as asas de todas as follas do mundo e a promesa que fai esa
+     forma quedaba sen cumprir, que é peor ca non poñela: quen a proba
+     unha vez aprende a non probar nada máis desta pantalla.
+
+     Vinte e seis de alto e todo o ancho: o que se agarra é a franxa
+     enteira, non a raíña, porque unha raíña de catro píxeles non se colle
+     cun dedo. `touch-action: none` non é adorno: sen el o navegador
+     entende o arrastre como un desprazamento da páxina e a folla non se
+     move. */
+  .atlas .ins-asa {
+    display: flex; align-items: center; justify-content: center;
+    flex: none; align-self: stretch;
+    /* De bordo a bordo, comendo o recheo lateral da folla: o que se
+       agarra é a franxa enteira e non hai maneira de fallar o toque. */
+    width: auto; margin: 0 -12px; height: 26px; padding: 0;
+    border: 0; background: none; cursor: ns-resize;
+    touch-action: none;
+  }
+  .atlas .ins-asa i {
+    display: block; width: 40px; height: 4px;
+    border-radius: 99px; background: var(--edge);
+    transition: background var(--gal-mov-ui), width .25s var(--mola);
+  }
+  .atlas .ins-asa:active i, .atlas .ins-asa:focus-visible i {
+    background: var(--accent-forte); width: 56px;
+  }
+  /* Coa ficha dun lugar aberta a folla estorba: a ficha xa sobe do fondo
+     e ocupa o mesmo sitio. */
+  .atlas.recollido .ins-baixo { display: none; }
+  /* E unha folla baleira non é unha folla. Gastronomía non ten capas no
+     mapa, así que nin hai cabeceira nin hai lenda, e o que quedaba abaixo
+     era unha franxa de cristal de vinte e cinco píxeles coa asa dentro e
+     nada máis: unha peza que promete abrir algo que non existe. */
+  .atlas .ins-baixo:not(:has(.ins-capas-cab, .ins-lenda)) { display: none; }
+
+  /* ## As capas: unha grella que se abre, e non unha fila que rola
+     A fila que rolaba de lado amosaba dúas das doce e parecía que só
+     había dúas. Rolar de lado é un xesto
+     que hai que saber de antes; unha grella non hai que sabela.
+
+     Doce capas en dúas columnas son seis filas de cincuenta e seis: caben
+     sen rolar na folla aberta, e a cifra do total dise ademais coa
+     palabra na cabeceira, que é a única maneira de que non dependa de
+     contar o que se ve. */
+  .atlas .ins-capas {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+    /* Todas as celas do mesmo alto, e non o que pida o texto de cada
+       unha. Con altos libres, «límites administrativos» (dúas liñas máis
+       a cifra) facía a súa fila oitenta e «bateas» facíaa cincuenta e
+       catro, e a grella baixaba a escaleiras. Setenta e seis é o que
+       precisa a cela máis chea: dúas liñas de nome e a cifra. */
+    grid-auto-rows: 76px;
+    flex: 0 1 auto; min-height: 0;
+    overflow: hidden auto; overscroll-behavior: contain;
+    padding: 2px; margin: 0 -2px;
+    scrollbar-width: none;
+    background: none; border: 0; box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .atlas .ins-capas::-webkit-scrollbar { display: none; }
+  /* Pechada vaise de todo, e non a media luz nin cunha altura de cero:
+     así tampouco a le quen navega co lector de pantalla, que é o que
+     corresponde a algo que non está. */
+  .atlas .ins-capas:not(.despregadas) { display: none; }
+
+  /* ── 2 bis. A cabeceira da folla ──────────────────────────────────
+     Sempre a mesma forma e sempre no mesmo sitio: á esquerda o que se
+     está a ver, á dereita cantas capas hai en total, e a frecha que di
+     que isto se abre e se pecha. Ese «12 capas» é a peza que faltaba: a
+     grella pode amosar as que caiban, pero a cifra do total ten que
+     estar escrita, non contada a ollo. */
+  .atlas .ins-capas-cab {
+    display: flex; align-items: center; gap: 9px;
+    flex: none; width: 100%; min-height: 50px;
+    padding: 8px 10px 8px 13px;
+    border: 1px solid var(--edge); border-radius: 15px;
+    background: var(--panel2); cursor: pointer;
+    font: inherit; text-align: left; color: var(--ink);
+    transition: background var(--gal-mov-ui);
+  }
+  .atlas .ins-capas-cab:active { background: var(--panel); }
+  .atlas .ins-capas-cab .ins-chip { opacity: 1; }
+  .atlas .ins-capas-cab-nome {
+    flex: 1; min-width: 0;
+    font-family: var(--gal-serif); font-size: 15px; line-height: 1.25;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  /* O convite dobra en dúas liñas antes ca cortarse. Nun teléfono de
+     trescentos sesenta remataba en «Preme unha capa para pintar o …», e
+     un convite cortado xusto no verbo que explica que pasa ao premer non
+     é un convite: é un anaco de frase. */
+  .atlas .ins-capas-cab-nome.convite {
+    font-size: 13.5px; color: var(--ink-soft);
+    white-space: normal; text-wrap: balance;
+  }
+  .atlas .ins-capas-cab-conta {
+    flex: none; font-style: normal;
+    font-family: var(--gal-mono); font-size: 10px; letter-spacing: .03em;
+    text-transform: uppercase; color: var(--ink-soft);
+    font-variant-numeric: tabular-nums lining-nums;
+    padding: 4px 8px; border-radius: 999px;
+    background: var(--panel); border: 1px solid var(--hair);
+  }
+  .atlas .ins-capas-cab-frecha {
+    flex: none; width: 20px; height: 20px; color: var(--ink-soft);
+    transition: transform .32s var(--mola);
+  }
+  .atlas .ins-capas-cab.aberta .ins-capas-cab-frecha { transform: rotate(180deg); }
+  /* ## Cada cela da grella: o chip, o nome e a cifra
+     O nome pode dobrar en dúas liñas, que é o que precisan «monte veciñal
+     en man común» e «eólicos en tramitación» nunha columna de cento
+     setenta píxeles. E as celas miden todas o mesmo aínda que unhas leven
+     cifra e outras non: unha grella con celas de dous altos parece rota. */
+  .atlas .ins-interruptor {
+    width: auto; height: 100%;
+    display: grid; grid-template-columns: auto 1fr;
+    align-items: center; align-content: center; gap: 3px 9px;
+    padding: 9px 11px;
+    border-radius: 15px; border: 1px solid var(--edge);
+    background: var(--panel);
+  }
+  /* O chip a catorce e non a doce, e sen media luz. É o único sitio onde
+     se di de que cor vai pintar a capa o mapa, e a doce con opacidade a
+     medias non se distinguía un anel dun punto. */
+  .atlas .ins-interruptor .ins-chip { width: 14px; height: 14px; opacity: .85; }
+  .atlas .ins-interruptor.aceso .ins-chip { opacity: 1; }
+  .atlas .ins-interruptor.aceso {
+    border-color: var(--capa, var(--accent-forte));
+    box-shadow: inset 0 0 0 1px var(--capa, var(--accent-forte));
+  }
+  .atlas .ins-interruptor-nome {
+    font-size: 13.5px; line-height: 1.22; white-space: normal;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  /* Á columna do nome, non debaixo do chip: nunha fila propia baixo o
+     chip a cifra quedaba solta á esquerda e desaliñada co nome. */
+  .atlas .ins-interruptor-conta { grid-column: 2; font-size: 10.5px; }
+  /* O chip pregado non ten sentido aquí: para iso está a cabeceira, que
+     xa di cal está acesa e ábrea cun toque. */
+  .atlas .ins-capas-pregada { display: none; }
+
+  /* ── 3. A lenda VOLVE ─────────────────────────────────────────────
+     Estaba apagada. Unha capa acesa sen lenda é unha mancha de cor sen
+     explicación, e iso é peor ca non ter a capa. */
+  /* Dentro da folla, a lenda non é unha tarxeta: é o contido da folla.
+     Con fondo e sombra propios saía unha caixa dentro doutra caixa, e
+     eses vinte píxeles de marco son mapa. */
+  .atlas .ins-lenda {
+    display: block;
+    padding: 2px 2px 0; border-radius: 0;
+    background: none; box-shadow: none; border: 0;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    /* Colle o que sobre da folla e rola ela soa. O `min-height: 0` non é
+       adorno: sen el un fillo flex négase a encoller por debaixo do seu
+       contido e a barra sáelle á folla. */
+    flex: 1 1 auto; min-height: 0; max-height: none;
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  .atlas .ins-lenda-titulo { font-size: 16.5px; margin-bottom: 8px; }
+  .atlas .ins-lenda-puntos li { font-size: 13px; }
+  .atlas .ins-lenda-porque, .atlas .ins-lenda-aviso { font-size: 12.5px; }
+  .atlas .ins-lenda-mais-botn { font-size: 10px; min-height: 40px; }
+  .atlas .ins-lenda-anos button { min-height: 38px; font-size: 11px; }
+  .atlas .ins-lenda-que {
+    font-size: 14px; line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .atlas .ins-lenda-mais .ins-lenda-que {
+    display: block; -webkit-line-clamp: none;
+  }
+  .atlas .ins-lenda-cores { min-width: 0; }
+  .atlas .ins-lenda-duas { grid-template-columns: 1fr; }
+  .atlas .ins-lenda-que, .atlas .ins-lenda-porque,
+  .atlas .ins-lenda-aviso, .atlas .ins-lenda-fonte { max-width: none; }
+  .atlas .ins-lenda-mais-botn { min-height: 34px; }
+
+  /* ── 3 bis. Que se le, e de que tamaño ────────────────────────────
+     A regra: **que o poida usar unha persoa maior**. Iso non é un adorno, é unha lista concreta:
+
+       · nada de iconas soas: todas levan o seu rótulo debaixo
+       · corpo de texto a 14 e non a 12,5
+       · todo o que se pode premer, a 48 píxeles ou máis
+       · e as cousas din o que fan coas palabras que usa a xente
+
+     Non se fai máis grande a pantalla: faise máis grande o que importa,
+     que é o que se le e o que se preme. */
+  .atlas .ins-rotulo {
+    display: block; margin-top: 2px;
+    /* Nove e non oito: coa cela do carril a cincuenta e seis xa cabe
+       «SATÉLITE», que é a palabra máis longa das seis, e oito píxeles de
+       monoespaciada son o límite no que unha maiúscula deixa de lerse. */
+    font-family: var(--gal-mono); font-size: 9px; font-weight: 500;
+    letter-spacing: 0; text-transform: uppercase;
+    color: var(--ink-soft); line-height: 1;
+    /* Nunca dobra: «no tempo» partido en dúas liñas saíase da cápsula e
+       metíase enriba do botón de abaixo. */
+    white-space: nowrap;
+  }
+  /* Na barra de abaixo hai ancho de sobra e a letra pode ser lexible. */
+  .atlas .ins-utilidades .ins-rotulo {
+    font-size: 10px; letter-spacing: .04em; color: var(--ink);
+  }
+  /* ## As catro cousas de sempre, nunha barra de abaixo
+     Flotando en fila enriba do mapa había que adiviñalas: catro círculos
+     cunha icona dentro. Agora son unha barra pegada ao fondo, coa icona e
+     a palabra, repartidas a todo o ancho. É a forma que teñen as
+     aplicacións do teléfono desde hai quince anos, e é a que xa coñece
+     quen nunca usou un atlas. */
+  .atlas .ins-utilidades {
+    position: fixed; left: 0; right: 0; bottom: 0; top: auto;
+    z-index: 23; gap: 0;
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    /* Un só píxel de recheo lateral: os catro botóns reparten o ancho
+       enteiro e cada un queda centrado no seu cuarto de pantalla. Con
+       catro de recheo o primeiro e o último quedaban un chisco máis
+       preto do bordo ca do veciño, e iso vese. */
+    padding: 4px 1px calc(4px + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in oklab, var(--panel) 94%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border-top: 1px solid var(--edge);
+  }
+  .atlas .ins-utilidades.apartado { right: 0; }
+  .atlas .ins-icona, .atlas .ins-busca {
+    flex-direction: column; gap: 4px; width: auto;
+    min-width: 0; min-height: 52px; border-radius: 14px;
+    padding: 7px 4px;
+    background: none; box-shadow: none; border: 0;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .atlas .ins-icona svg, .atlas .ins-busca svg { width: 23px; height: 23px; }
+  /* O toque vese: a pastilla acéndese debaixo do dedo mentres se preme.
+     Sen isto, nun teléfono non hai maneira de saber se o botón colleu o
+     toque ou se non chegou a premerse. */
+  .atlas .ins-icona:active, .atlas .ins-busca:active {
+    background: var(--panel2);
+  }
+  /* Coa ficha dun lugar aberta a barra estorba: a ficha sobe do fondo. */
+  .atlas.recollido .ins-utilidades { display: none; }
+
+  /* Coa folla subida a man por riba do que cabe, o que flota retírase en
+     vez de subir con ela ata saírse por arriba. Non desaparece: baixa a
+     folla e volve. Que a barra de abaixo quede é a propósito, que é a
+     navegación e non pode irse nunca. */
+  .atlas .ins-controis, .atlas .ins-escala, .atlas .ins-lingueta {
+    transition: opacity .22s ease, right .3s cubic-bezier(.2, 0, .2, 1);
+  }
+  .atlas.folla-alta .ins-controis,
+  .atlas.folla-alta .ins-escala,
+  .atlas.folla-alta .ins-lingueta { opacity: 0; pointer-events: none; }
+  /* A lingüeta entra cunha animación rematada en `both`, e unha animación
+     con `both` deixa posto o seu fotograma final e GAÑA sobre a regra de
+     opacidade. É a mesma trampa que custou un rato na ronda 25 coa escala
+     da lenda, e por iso queda escrita outra vez: mentres a folla estea
+     alta, a animación non existe. Sen isto, a lingüeta era a única das
+     tres que non se apartaba, e acababa enriba da barra da marca. */
+  .atlas.folla-alta .ins-lingueta { animation: none; }
+
+  /* ## O carril da dereita: unha soa medida para todo
+     Aquí había tres anchos distintos nun palmo de pantalla: o botón do
+     tempo a corenta e catro, a cápsula dos fondos a corenta e seis e os
+     rótulos «SATÉLITE» e «RELEVO» saíndose por fóra dos dous, porque a
+     palabra medía máis ca a caixa que a levaba. Pegado todo á dereita,
+     ningún bordo coincidía co de arriba. Iso é o que se ve como
+     asimetría, e non era unha impresión: eran dous píxeles reais.
+
+     Agora hai unha medida soa, sesenta e seis, e as pezas apílanse nela:
+     o tempo arriba (que é o que máis pesa e por iso vai cheo da cor da
+     casa), e debaixo os tres fondos nunha tarxeta de cristal. Mesmo
+     ancho, mesmo radio, mesmo centro. */
+  .atlas .ins-controis {
+    gap: 8px; align-items: stretch; width: 66px;
+  }
+  .atlas .ins-mapa { width: 66px; }
+  /* ## O tempo deixa de ser un bloque verde
+     Estaba cheo da cor da casa, e xusto debaixo quedaba a cela do fondo
+     escollido, que tamén vai chea da cor da casa. Dous bloques verdes
+     pegados non din «isto é importante»: din que a pantalla ten dous
+     acentos, que é como non ter ningún.
+
+     A regra que queda é clara e vale para toda a pantalla: **a cor chea
+     é o que está escollido**, e o que se pode facer vai en cristal. Así
+     que o tempo é cristal coa icona na cor da casa, e só se enche cando
+     hai unha comparación acesa, que entón si é un estado. */
+  .atlas .ins-mapa-botn {
+    flex-direction: column; gap: 3px;
+    width: 66px; height: 60px; padding: 8px 4px; border-radius: 18px;
+    background: var(--glass); color: var(--accent-forte);
+    border: 1px solid var(--edge); box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(16px) saturate(1.35);
+    backdrop-filter: blur(16px) saturate(1.35);
+  }
+  .atlas .ins-mapa-botn svg { width: 21px; height: 21px; }
+  .atlas .ins-mapa-botn .ins-rotulo { color: var(--ink); }
+  .atlas .ins-mapa-botn.comparando {
+    background: var(--accent-forte); color: var(--panel); border-color: transparent;
+  }
+  .atlas .ins-mapa-botn.comparando .ins-rotulo { color: var(--panel); }
+
+  .atlas .ins-fondo {
+    width: 66px; grid-auto-rows: 52px; padding: 5px; border-radius: 18px;
+  }
+  .atlas .ins-fondo button {
+    flex-direction: column; gap: 2px;
+    width: 56px; height: 52px; border-radius: 14px;
+  }
+  .atlas .ins-fondo button svg { width: 20px; height: 20px; }
+  /* ## Fóra a burbulla: a cela acesa pinta o seu propio fondo
+     A burbulla é un elemento aparte que viaxa por detrás dos tres botóns,
+     e ese é o problema, non un detalle de implementación. O verde non
+     está NO botón: está nunha peza que pasa por baixo del. Para o
+     navegador, e para calquera que mire o contraste, o rótulo branco está
+     sobre o cristal case branco da tarxeta, e iso é branco sobre branco.
+
+     Levamos dúas rondas dándolle voltas a isto. Primeiro púxose o rótulo
+     en branco e a sonda cazou o branco sobre branco no anaco que a
+     burbulla non cubría. Despois púxose o rótulo na cor da casa, e daba
+     verde sobre verde no anaco que si cubría, que é o que se ve na
+     captura: a cela acesa é a única das tres SEN rótulo.
+
+     As dúas saídas eran malas porque as dúas aceptaban a premisa. A cela
+     acesa pinta o seu propio fondo, e o branco vai enriba do verde de
+     verdade, tamén para quen o mida. A cor forte da lente xa está
+     calibrada para levar branco enriba con 4,5:1.
+
+     Pérdese o deslizamento da burbulla, que no escritorio queda. Aquí son
+     tres opcións nun carril de sesenta e seis píxeles: o que fai falta é
+     ver cal está escollida, non velo viaxar. */
+  .atlas .ins-fondo-burb { display: none; }
+  .atlas .ins-fondo button {
+    transition: background .3s var(--mola), color var(--gal-mov-ui);
+  }
+  .atlas .ins-fondo button[aria-pressed="true"] {
+    background: var(--accent-forte);
+  }
+  .atlas .ins-fondo button[aria-pressed="true"],
+  .atlas .ins-fondo button[aria-pressed="true"] .ins-rotulo {
+    color: var(--panel);
+  }
+
+  /* ── 4. O que flota, por riba da folla ────────────────────────────
+     `--folla` mídea o Atlas e escríbea aquí: adiviñar o alto dunha caixa
+     que muda co contido é como se acaba cun botón debaixo doutro. */
+  /* ## As tres bandas do fondo, escalonadas
+     Ao poñelas todas a `folla + 12` acabaron unha enriba doutra: a escala
+     mide 45 de alto, as utilidades 34 e a lingüeta 36. Cada banda arranca
+     onde remata a de abaixo.
+
+       banda 1 · folla +  8  →  a escala e a atribución (45)
+       banda 2 · folla + 60  →  a lingüeta á esquerda e as utilidades á
+                                dereita, que non se cruzan porque unha
+                                mide 121 e a outra 165
+       banda 3 · folla + 106 →  os controis do mapa, á dereita */
+  /* As utilidades xa non flotan aquí: son a barra de abaixo, e a súa
+     colocación está máis arriba neste mesmo bloque. */
+  .atlas .ins-busca span, .atlas .ins-busca kbd { display: none; }
+
+  /* O carril arranca doce por riba da folla, que é a mesma marxe que
+     levan a escala á esquerda e os bordos da pantalla. Un só número para
+     todos os ocos desta pantalla: doce. */
+  .atlas .ins-controis {
+    bottom: calc(var(--baixo, 120px) + 12px); right: 12px;
+  }
+  .atlas .ins-controis.apartado { right: 12px; }
+  /* ## A folla do tempo, que era a que chocaba con todo
+     Na captura vense cinco cousas amontoadas: esta folla, a
+     lingüeta da sección, a tarxeta da escala, o carril dos fondos e a
+     folla das capas. Estaba colocada a `folla + 84`, que é xusto a banda
+     na que viven a lingüeta e a escala, e medía catrocentos e pico de
+     alto nunha pantalla que ten oitocentos corenta.
+
+     Non hai oco que buscar, porque non o hai. O que hai é unha decisión
+     que ocupa a pantalla mentres se toma: folla de abaixo de ancho enteiro
+     e veo detrás. Con veo non queda nada con que chocar, e o que había
+     debaixo segue alí ao pechala. */
+  /* ## E o veo ten que estar por RIBA de todo, o que non é gratis
+     O veo vive dentro do carril, e o carril é unha capa de apilado a
+     trinta. Todo o que estea dentro queda preso alí dentro, así que a
+     lingüeta (que vai a trinta e dous) saía por diante do veo e as tres
+     celas do fondo tamén, por seren irmás posteriores no documento.
+     Vense sen esborrar na primeira proba.
+
+     Dúas liñas arránxano e as dúas son necesarias: mentres a folla estea
+     aberta o carril sobe a sesenta, que gaña a todo o que hai na pantalla
+     agás o titorial; e dentro del a peza do tempo sobe por riba das celas
+     do fondo, que son as súas veciñas. */
+  .atlas .ins-controis:has(.ins-mapa-folla) { z-index: 60; }
+  .atlas .ins-mapa:has(.ins-mapa-folla) { z-index: 5; }
+  .atlas .ins-mapa-veo {
+    display: block; position: fixed; inset: 0; z-index: 0;
+    border: 0; padding: 0; cursor: pointer;
+    background: color-mix(in oklab, var(--scrim) 82%, transparent);
+    -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+    animation: ins-veo-entra .28s ease both;
+  }
+  .atlas .ins-mapa-folla {
+    left: 0; right: 0; bottom: 0; top: auto; width: auto; z-index: 1;
+    height: var(--alto-man, auto);
+    max-height: var(--alto-man, 82dvh);
+    border-radius: 20px 20px 0 0;
+    padding: 0 14px calc(16px + env(safe-area-inset-bottom, 0px));
+    animation: ins-folla-sobe .32s var(--mola) both;
+  }
+  .atlas .ins-mapa-folla .ins-asa { margin: 0 -14px; }
+  /* A cabeceira leva o aspa: premer fóra péchaa, pero premer fóra hai que
+     sabelo. Un aspa no canto de sempre non hai que sabelo. */
+  .atlas .ins-mapa-cab { position: relative; padding-right: 44px; }
+  .atlas .ins-mapa-x {
+    display: grid; place-items: center;
+    position: absolute; top: -2px; right: -4px;
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 0; background: var(--panel2); cursor: pointer;
+    font-size: 21px; line-height: 1; color: var(--ink-soft);
+  }
+  /* ## Fóra o zoom de botóns
+     A columna de controis medía 336 píxeles, a metade da altura útil dun
+     teléfono, e coa folla aberta saíase por riba da barra da marca. Os
+     botóns de + e − non fan falla nunha pantalla táctil: para iso está
+     beliscar, que é o xesto que xa sabe todo o mundo e o que usan todas
+     as aplicacións de mapas. E o norte tampouco: este mapa non xira, e o
+     encadre de Galicia devólveo o logo, que é o botón de casa.
+     Quedan o botón do tempo e o do fondo: 156 píxeles en vez de 336. */
+  .atlas .ins-zoom { display: none; }
+
+  /* A ficha do concello tamén é unha folla de abaixo, e tamén se regula.
+     O 78 % era o meu número: vale para ler a ficha enteira e non vale para
+     mirar no mapa onde cae o que se está a ler. Agora é o de partida. */
+  .atlas .ins-dossier {
+    top: auto; left: 0; right: 0; width: auto;
+    /* ## E a ficha mide tamén o que mide o que leva dentro
+       O 78 % é o teito, non o tamaño. A ficha dun concello sempre o
+       alcanza, pero o panel dunha lente son tres parágrafos: co alto fixo
+       quedaban catrocentos píxeles de branco debaixo do último punto, que
+       é o mesmo defecto do oco de arriba visto polo outro lado. */
+    height: var(--alto-man, auto);
+    min-height: 32%;
+    max-height: var(--alto-man, 78%);
+    border-left: 0; border-top: 1px solid var(--edge);
+    border-radius: 20px 20px 0 0;
+    transform: translateY(100%);
+    box-shadow: 0 -14px 44px color-mix(in oklab, var(--scrim) 70%, transparent);
+    /* ## Unha banda de arriba de verdade, e non dúas cousas flotando
+       O aspa ía absoluta por riba do corpo, que rola por debaixo dela: nas
+       táboas da ficha comíalle a cifra á primeira fila, e cada vez unha
+       distinta segundo por onde se rolase. Un botón de pechar non pode
+       tapar o que se está a ler.
+
+       Agora arriba hai unha banda de corenta e oito que é da folla e non
+       do contido: a asa no medio e o aspa á dereita. Nada rola por
+       debaixo de nada. */
+    padding-top: 48px;
+    transition: transform .32s cubic-bezier(.2, 0, .2, 1), visibility .32s,
+                height .3s var(--mola);
+  }
+  /* ## E a ficha tamén sobe soa ao despregar algo
+     O 78 % é o tamaño de ler unha ficha coa metade do mapa á vista. Cando
+     se preme «Ver a lista», ou calquera dos outros controis que abren
+     algo dentro, o que hai que ler medrou e o sitio ten que vir só. Volve
+     ao 78 % ao pechalo, sen tocar nada. */
+  .atlas .ins-dossier:has([aria-expanded="true"]) {
+    max-height: var(--alto-man, 92%);
+  }
+  /* ## As regras de cando o panel ERA a folla
+     `atlas.css` aínda lle dá ao panel e á tarxeta a colocación que tiñan
+     cando eles mesmos eran a folla de abaixo: pegados ao bordo, teito de
+     72vh, esquinas redondeadas, unha asa de adorno e un
+     `translateY(24px)` que era a súa entrada. Hoxe viven DENTRO da ficha,
+     que xa é a folla, e alí eses restos non colocan nada: baixan o
+     contido vinte e catro píxeles e ameazan con recortalo aos 607.
+
+     Ese é o oco branco de arriba que se ve na captura, e o resto
+     sáelle da conta de sumar recheos: banda de 48, máis 24 de arrastre,
+     máis 18 do panel, máis 20 da entradiña. Cento vinte e un píxeles de
+     nada antes da primeira palabra.
+
+     A banda de arriba xa dá o aire que fai falta. O que sobraba era todo
+     o demais. */
+  .atlas .ins-dossier .panel,
+  .atlas .ins-dossier aside {
+    transform: none; max-height: none; border-radius: 0;
+  }
+  .atlas .ins-dossier .panel::before,
+  .atlas .ins-dossier aside:not(.ins-lenda)::before { content: none; }
+  .atlas .ins-dossier .panel { padding-top: 2px; }
+  /* E a entradiña deixa de reservar cincuenta e seis píxeles á dereita:
+     eran para non quedar debaixo do aspa, e o aspa xa non está aí. */
+  .atlas .ins-dossier .panel-intro { padding: 6px 22px 24px; }
+
+  /* A asa ocupa a banda enteira: corenta e catro de alto e todo o ancho,
+     coa súa raiña centrada. Máis sitio para o dedo, e o mesmo debuxo. */
+  .atlas .ins-dossier .ins-asa {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 5;
+    height: 44px; margin: 0; align-self: auto;
+  }
+  /* E o aspa comparte a banda, á dereita, sen montarse na asa: a asa
+     colle o ancho enteiro pero o aspa vai por riba dela. */
+  .atlas .ins-dossier .ins-pechar { top: 2px; right: 8px; z-index: 6; }
+
+  /* A lingüeta que devolve a folla pechada, á esquerda e ao alcance do
+     polgar. O texto ponse dereito: en vertical non se le nunha man.
+
+     Aliñada co bordo esquerdo da escala (doce) e a oito dela, que é a
+     mesma separación que hai entre o tempo e os fondos no carril da
+     dereita. Os dous lados da pantalla levan agora o mesmo ritmo. */
+  .atlas .ins-lingueta {
+    /* Oito por baixo da escala e oito por riba dela: os mesmos oito que
+       separan o tempo dos fondos no carril da dereita. */
+    top: auto; bottom: calc(var(--baixo, 120px) + 16px + var(--escala, 51px));
+    right: auto; left: 12px;
+    writing-mode: horizontal-tb;
+    min-height: 44px;
+    padding: 0 16px 0 13px; border-radius: 999px;
+    box-shadow: inset 0 2.5px 0 var(--accent-forte), var(--shadow);
+    gap: 8px;
+  }
+  /* No teléfono o nome da lente xa está arriba, na barra da marca: aquí
+     repetido parecía un botón de volver atrás e non a porta dun texto. */
+  .atlas .ins-lingueta > span:first-of-type { display: none; }
+  .atlas .ins-lingueta-movil { display: block; font-size: 12.5px; }
+  .atlas .ins-lingueta svg { rotate: 0deg; }
+  .atlas .ins-lingueta:hover { transform: none; padding-left: 13px; }
+
+  /* A escala e a atribución van por riba da folla tamén: son obriga
+     legal e non poden quedar debaixo dela. */
+  /* A escala e a atribución van por riba da folla e PARAN antes do carril
+     da dereita: a todo o ancho pasaban por debaixo del, e unha caixa que
+     se mete debaixo doutra é o que fai que unha pantalla pareza mal
+     montada aínda que non se saiba dicir por que. Oitenta e seis son os
+     doce do bordo, os sesenta e seis do carril e oito de aire. */
+  /* ## A escala e a atribución, unha soa tarxeta
+     Eran dúas caixas de cristal separadas por catro píxeles, unha ancha e
+     outra estreita, e vistas xuntas non parecían dúas cousas relacionadas:
+     parecían dúas cousas que caeron preto. Son a mesma cousa (de que
+     tamaño é isto e de onde sae), así que van nunha tarxeta soa, cun
+     fío entre elas. */
+  .atlas .ins-escala {
+    left: 12px; right: 86px; max-width: none;
+    bottom: calc(var(--baixo, 120px) + 8px);
+    display: block; padding: 7px 11px; border-radius: 13px;
+    background: var(--glass); border: 1px solid var(--edge);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    box-shadow: var(--shadow);
+  }
+  .atlas .ins-regra {
+    max-width: 100%; padding: 0 0 7px; border: 0; border-radius: 0;
+    background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+    border-bottom: 1px solid var(--hair);
+  }
+  /* ## A atribución dobra en tres liñas, e o resto está detrás da porta
+     Remataba nunha liña con puntos suspensivos: «...produced using
+     Copernicus data and informatio…». Iso non é un detalle de estilo, é
+     unha licenza cortada pola metade nun sitio onde ademais non se podía
+     ler o que faltaba.
+
+     Coa despoboación acesa o texto enteiro son cinco liñas, e cinco
+     liñas de letra pequena tapando o mapa que explican tampouco valen.
+     Tres, e a liña enteira segue sendo o botón que abre o rexistro, onde
+     está cada fonte coa súa licenza sen recortar. É máis do que amosa a
+     atribución compacta de calquera mapa dun teléfono, que non ensina
+     nada ata que a premes. */
+  .atlas .ins-escala button.ins-atrib {
+    max-width: 100%; white-space: normal; line-height: 1.45;
+    padding: 7px 0 0; min-height: 0; border: 0; border-radius: 0;
+    background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  /* Sen porta (que non debería pasar, pero pasa se non hai rexistro) o
+     texto é un parágrafo e non un botón: as mesmas medidas. */
+  .atlas .ins-escala p.ins-atrib {
+    max-width: 100%; white-space: normal; line-height: 1.45;
+    padding: 7px 0 0; min-height: 0; border: 0; border-radius: 0;
+    background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+
+  /* O cadro do feito sobe á cabeceira. Abaixo hai tres bandas ocupadas e
+     unha caixa de ancho enteiro metíase debaixo dos controis; arriba, xusto
+     debaixo da barra da marca, lese antes e non tapa nada. */
+  .atlas .cadro-fito {
+    left: 10px; right: 10px; max-width: none;
+    top: 80px; bottom: auto;
+    padding: 8px 13px; gap: 9px;
+  }
+  .atlas .cadro-ano { font-size: var(--t5); }
+  .atlas .cadro-feito { font-size: var(--t2); -webkit-line-clamp: 2; }
+}
+
+/* ## Coa grella aberta non se amosa a lenda, e a folla non medra
+   Coa grella aberta a lenda sobra: fala da capa acesa, e se se abriu a
+   grella é porque se vai mudar. Sacándoa, a folla non ten que medrar nin
+   un píxel para amosar as capas, e todo o que flota por riba dela queda
+   onde estaba.
+
+   Probouse antes a darlle á folla o 62 % da pantalla, e o resultado foi o
+   que se ve de seguido cando unha caixa medra sen preguntar: o carril da
+   dereita subía ata meterse debaixo da barra da marca. A folla non pode
+   ser un sitio que se estire; ten un teito e o que non caiba rola dentro,
+   que é o que xa fai calquera lista dun teléfono.
+
+   A 46dvh vense catro filas e media das seis. A media fila NON é o
+   problema que había antes coa fila que rolaba de lado: alí non se
+   entendía que houbese máis, e aquí dío a cifra da cabeceira («12
+   capas») e o xesto que falta é rolar cara abaixo, que sabe todo o
+   mundo. */
+@media (max-width: 860px) {
+  .atlas .ins-baixo:has(.ins-capas.despregadas) .ins-lenda { display: none; }
+
+  /* ## O teito sobe cando alguén desprega algo
+     A folla mide o que mide o que leva dentro; o único que hai que
+     decidir aquí é ata onde a deixamos medrar, e iso depende de quen
+     pediu o sitio.
+
+       · en repouso, 46 %: manda o mapa, e a cabeceira xa di cantas capas
+         hai aínda que non caiban todas na grella
+       · despois de premer, 74 %: pediuse ver algo, e o que se pediu ten
+         que caber sen rolar e sen ter que arrastrar a asa
+
+     As dúas cousas que se despregan premendo son a grella (`.a-man`, que
+     é a que se abriu co dedo e non a que estaba aberta soa) e o andar de
+     abaixo da lenda (`.ins-lenda-mais`, que só existe aberta). */
+  .atlas .ins-baixo:has(.ins-capas.a-man),
+  .atlas .ins-baixo:has(.ins-lenda-mais) {
+    max-height: var(--alto-man, 74dvh);
+  }
+}
+
+/* Nun teléfono curto (un iPhone 13 deixa 664 píxeles útiles) a folla
+   aberta a 46dvh deixaba os controis do mapa metidos debaixo da barra da
+   marca. Aquí baixa a 40, e a lenda rola por dentro se fai falla: unha
+   folla que se pode rolar é normal, un botón debaixo doutro non. */
+@media (max-width: 860px) and (max-height: 700px) {
+  .atlas .ins-baixo { max-height: var(--alto-man, 40dvh); }
+  /* E o carril encolle con ela. Nun teléfono de seiscentos corenta o
+     carril de douscentos trinta e seis deixaba dez píxeles entre a súa
+     tapa e a barra da marca: non chegaban a tocarse, pero dez píxeles
+     entre dúas caixas que se moven co contido é un choque agardando. */
+  .atlas .ins-mapa-botn { height: 52px; border-radius: 16px; }
+  .atlas .ins-fondo { grid-auto-rows: 46px; border-radius: 16px; }
+  .atlas .ins-fondo button { height: 46px; border-radius: 13px; }
+  /* E as celas das capas: sen cifra, «bateas» non precisa setenta e seis,
+     e nunha pantalla curta cada fila que se gaña é unha capa máis á
+     vista sen ter que rolar. */
+  .atlas .ins-capas { grid-auto-rows: 68px; }
+}
+
+/* ── Teléfono deitado ─────────────────────────────────────────────────
+   Trescentos noventa píxeles de alto: unha folla pegada abaixo comería a
+   pantalla enteira, así que aquí volve á esquerda e faise columna, que é
+   o que sobra.
+
+   OLLO co nome da variable. Máis abaixo neste mesmo ficheiro xa había un
+   `--folla` que é o ANCHO do dossier deitado, e ao chamarlle igual ao
+   alto da folla nova as utilidades ían parar detrás da barra da marca.
+   A miña chámase `--baixo`, coma a súa clase. */
+@media (orientation: landscape) and (max-height: 520px) {
+  /* Deitado a barra de abaixo non ten sentido: catro botóns nunha franxa
+     de trescentos noventa píxeles de alto son o dez por cento da
+     pantalla. Volven ser catro botóns soltos, arriba á dereita, que é o
+     que xa facía a regra de máis abaixo; a barra da marca déixalles sitio. */
+  /* 256 non é ao chou: as catro utilidades miden 227 co seu espazado, e
+     van a 16 do bordo. A barra ten que rematar antes das dúas cousas. */
+  .atlas .ins-marca { right: 256px; }
+  .atlas .ins-utilidades {
+    position: absolute; left: auto; bottom: auto;
+    display: flex; gap: 6px;
+    background: none; border: 0; padding: 0;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .atlas .ins-icona, .atlas .ins-busca {
+    min-width: 52px; border-radius: 14px;
+    background: var(--glass); box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  }
+
+  .atlas .ins-baixo {
+    left: 8px; right: auto; width: 264px;
+    top: 78px; bottom: 8px; max-height: none;
+    border-radius: 16px;
+  }
+  .atlas .ins-baixo::before { display: none; }
+  /* Deitado a folla é unha columna de douscentos sesenta e catro: dúas
+     columnas de capas darían celas de cento vinte e cinco, e aí «monte
+     veciñal en man común» xa non cabe en dúas liñas. Unha columna, e
+     rola ela se fai falla, que é o que sobra deitado: alto non, pero
+     rolar unha lista si se entende. */
+  .atlas .ins-capas { grid-template-columns: 1fr; }
+  .atlas .ins-lenda { flex: 1 1 auto; min-height: 0; }
+
+  /* Todo o que flotaba por riba da folla pásase á beira dereita, que é a
+     que queda libre.
+
+     E PARA antes dos controis. Deitado o carril déitase tamén e ocúpalle
+     á escala douscentos vinte e catro píxeles do seu propio andar: medida
+     a todo o ancho, a atribución pasaba por debaixo do botón do tempo.
+     Douscentos corenta e oito son os douscentos vinte e catro do carril,
+     dezaseis de bordo e oito de aire. */
+  .atlas .ins-escala {
+    left: 288px; right: 248px; bottom: 8px; max-width: none;
+  }
+  /* As utilidades e os controis colócaos o bloque deitado de máis abaixo,
+     que xa existía. Aquí só se move o que depende da folla nova. */
+  .atlas .ins-lingueta {
+    bottom: calc(16px + var(--escala, 67px)); left: 288px; right: auto;
+  }
+  .atlas .ins-mapa-folla {
+    left: auto; right: 12px; width: 300px;
+    bottom: 112px; max-height: calc(100dvh - 200px);
+  }
+  .atlas .cadro-fito { left: 288px; right: 12px; top: 12px; bottom: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas .ins-dossier,
+  .atlas .ins-utilidades,
+  .atlas .ins-controis,
+  .atlas .ins-mapa-botn,
+  .atlas .ins-fondo-burb,
+  .atlas .ins-hamb i,
+  .atlas .ins-interruptor { transition: none; }
+  .atlas .ins-lenda, .atlas .ins-lentes,
+  .atlas .ins-mapa-folla, .atlas .ins-coach,
+  .atlas .ins-mapa-veo, .atlas .ins-asa i,
+  .atlas .ins-lingueta, .atlas .ins-capas-pregada { animation: none; }
+  .atlas .esvaído { transition: none; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   A tira de cobertura
+   ══════════════════════════════════════════════════════════════════════
+
+   Tres estados, tres formas. A cor axuda e non decide: chea, oca con bordo
+   continuo, oca con bordo punteado. Iso lese en branco e negro, e lese
+   tamén sen distinguir cores, que é a norma desta casa desde o primeiro
+   día. */
+.atlas .cob { margin: 14px 0 4px; }
+
+.atlas .cob-tira {
+  display: flex; flex-wrap: wrap; gap: 3px;
+  width: 100%; padding: 0; border: 0; background: none; cursor: pointer;
+}
+.atlas .cob-cela {
+  width: 11px; height: 11px; border-radius: 2px; flex: none;
+  display: inline-block;
+}
+.atlas .cob-hai { background: var(--accent-forte); }
+.atlas .cob-baleiro {
+  background: none; border: 1.5px solid var(--ink-soft); opacity: .8;
+}
+.atlas .cob-sen_colleitar {
+  background: none; border: 1.5px dotted var(--ink-soft); opacity: .55;
+}
+.atlas .cob-tira:hover .cob-cela { opacity: 1; }
+
+.atlas .cob-lenda {
+  display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 8px 0 0;
+  font-family: var(--gal-mono); font-size: 9px; color: var(--ink-soft);
+}
+.atlas .cob-lenda span { display: inline-flex; align-items: center; gap: 5px; }
+.atlas .cob-lenda .cob-cela { width: 9px; height: 9px; }
+
+.atlas .cob-detalle {
+  list-style: none; margin: 12px 0 0; padding: 0;
+  border-top: 1px solid var(--hair);
+}
+.atlas .cob-fila {
+  display: grid; grid-template-columns: 12px 1fr auto;
+  align-items: baseline; gap: 9px;
+  padding: 6px 2px; border-bottom: 1px solid var(--hair);
+  font-size: 12px;
+}
+.atlas .cob-fila b { font-weight: 400; color: var(--ink); }
+.atlas .cob-fila span {
+  font-family: var(--gal-mono); font-size: 10px; color: var(--ink-soft);
+  text-align: right;
+}
+/* O que se buscou e non hai lese distinto do que hai: non é un cero, é
+   unha resposta. */
+.atlas .cob-f-baleiro b, .atlas .cob-f-sen_colleitar b { color: var(--ink-soft); }
+
+/* ══════════════════════════════════════════════════════════════════════
+   O caixón de evidencia   ·   dereita · 380 px · por riba do dossier
+   ══════════════════════════════════════════════════════════════════════ */
+
+.atlas .ins-evidencia {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 380px; z-index: 60;
+  display: flex; flex-direction: column;
+  box-shadow: -14px 0 44px color-mix(in oklab, var(--scrim) 80%, transparent);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform .3s cubic-bezier(.2, 0, .2, 1), visibility .3s;
+}
+.atlas .ins-evidencia.aberto { transform: none; visibility: visible; }
+
+/* O botón que abre. Discreto, ao pé do bloque, e sempre no mesmo sitio.
+   Sen caixa: unha ligazón coa raia debaixo, que é o que é. A caixiña
+   cadrada de monoespaciada competía co botón de ao lado e as dúas xuntas
+   líanse como dous controis do mesmo rango, que non o son. */
+.atlas .de-onde {
+  display: inline-flex; align-items: center; gap: 5px;
+  /* Vinte e dous de alto quedaban dous por baixo do mínimo da WCAG 2.2.
+     Non medra a letra: medra o que se pode premer. */
+  padding: 4px 0; min-height: 26px;
+  border: 0; background: none; cursor: pointer;
+  font-family: var(--gal-serif); font-size: 12px; color: var(--ink-soft);
+  border-bottom: 1px solid var(--edge);
+  transition: color var(--gal-mov-ui), border-color var(--gal-mov-ui);
+}
+.atlas .de-onde::after {
+  content: "→"; font-size: 11px;
+  transition: transform .3s var(--mola);
+}
+.atlas .de-onde:hover {
+  color: var(--ink); border-color: var(--accent-forte);
+}
+.atlas .de-onde:hover::after { transform: translateX(3px); }
+
+.atlas .ev { margin: 18px 0 0; padding-bottom: 16px;
+  border-bottom: 1px solid var(--hair); }
+.atlas .ev h4 {
+  margin: 6px 0 3px; font-family: var(--gal-serif); font-weight: 400;
+  font-size: 16px; color: var(--ink);
+}
+.atlas .ev-quen { margin: 0; font-size: 12px; color: var(--ink-soft); }
+
+/* A clase de evidencia: cor E trazo.
+   O trazo é o que sobrevive en branco e negro e sen distinguir cores, e por
+   iso é el o que leva a información e non a cor. */
+.atlas .ev-clase {
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  font-family: var(--gal-mono); font-size: 9px; color: var(--ink-soft);
+}
+.atlas .ev-trazo { width: 26px; height: 0; flex: none; border-top-width: 2.5px; }
+.atlas .ev-oficial     { border-top: 2.5px solid var(--gal-ev-oficial); }
+.atlas .ev-documental  { border-top: 1.5px solid var(--gal-ev-documental); }
+.atlas .ev-satelital   { border-top: 2.5px dotted var(--gal-ev-satelital); }
+.atlas .ev-academica   { border-top: 2.5px solid var(--gal-ev-academica); }
+.atlas .ev-oral        { border-top: 2.5px dashed var(--gal-ev-oral); }
+.atlas .ev-lenda       { border-top: 2.5px dashed var(--gal-ev-lenda); width: 30px; }
+
+.atlas .ev-datos {
+  display: grid; grid-template-columns: auto 1fr; gap: 3px 12px;
+  margin: 10px 0 0; font-size: 11.5px;
+}
+.atlas .ev-datos dt {
+  font-family: var(--gal-mono); font-size: 9px; color: var(--ink-soft);
+}
+.atlas .ev-datos dd { margin: 0; color: var(--ink); }
+
+.atlas .ev-aviso {
+  margin: 10px 0 0; padding: 7px 9px;
+  border-left: 2px solid var(--oxido-forte);
+  font-size: 11.5px; line-height: 1.5; color: var(--ink-soft);
+}
+.atlas .ev-ligazons { display: flex; gap: 14px; margin: 12px 0 0; font-size: 11.5px; }
+.atlas .ev-ligazons a { color: var(--accent-forte); }
+
+.atlas .ev-nada, .atlas .ev-nota {
+  margin: 18px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-soft);
+}
+.atlas .ev-nota { border-top: 1px solid var(--hair); padding-top: 14px; }
+
+@media (max-width: 860px) {
+  .atlas .ins-evidencia {
+    top: auto; left: 0; right: 0; width: auto; height: 72%;
+    border-left: 0; border-radius: 20px 20px 0 0;
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas .ins-evidencia { transition: none; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   O divisor entre hoxe e 1956
+   ══════════════════════════════════════════════════════════════════════ */
+
+.atlas .ins-divisor {
+  position: absolute; top: 0; bottom: 0; z-index: 26;
+  width: 0; pointer-events: none;
+  border-left: 2px solid var(--toxo);
+  /* A liña vai centrada no corte e non pousada á súa dereita. O recorte
+     empeza exactamente en `--corte`, así que unha liña de dous píxeles que
+     nace alí tapa os dous primeiros píxeles da época. Un só por banda. */
+  margin-left: -1px;
+}
+.atlas .ins-div-asa {
+  position: absolute; top: 50%; left: 0;
+  transform: translate(-50%, -50%);
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 2px solid var(--toxo); background: var(--panel);
+  cursor: ew-resize; pointer-events: auto;
+  display: grid; place-items: center;
+  box-shadow: var(--shadow);
+}
+.atlas .ins-div-asa i {
+  width: 12px; height: 2px; background: var(--toxo-forte);
+  box-shadow: 0 -4px 0 var(--toxo-forte), 0 4px 0 var(--toxo-forte);
+}
+/* ## Os rótulos dos dous lados, ditos en voz baixa
+   Eran dúas caixas con bordo, fondo e nove e medio de letra plantadas
+   arriba no medio do mapa, xusto onde se mira. Nunha captura vese:
+   «1956 · voo americano» collía case media pantalla e competía co que
+   estaba a comparar.
+
+   O que teñen que facer é dicir de que lado é cada metade, e iso non
+   precisa unha caixa: precisa unha palabra. Sen bordo, oito e medio, un
+   fondo case transparente e pegados á propia liña do corte, que é o que
+   están a explicar. Só se acenden do todo mentres se arrastra, que é
+   cando importa saber cal é cal.
+
+   Non se lles quita a lexibilidade: seguen en tinta enteira sobre un
+   fondo do panel, que é a parella que xa mide a porta de contraste. O que
+   se lles quita é peso. */
+.atlas .ins-div-etiq {
+  position: absolute; top: 14px;
+  font-family: var(--gal-mono); font-size: 8.5px; letter-spacing: .02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 34vw;
+  background: color-mix(in oklab, var(--panel) 84%, transparent);
+  border: 0; border-radius: 999px; padding: 3px 8px; color: var(--ink);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  opacity: .72; transition: opacity .25s var(--gal-mov-ui, ease);
+}
+/* Ao levar a man ao divisor, ou mentres se arrastra, dinse enteiros. */
+.atlas .ins-divisor:hover .ins-div-etiq,
+.atlas .ins-divisor:focus-within .ins-div-etiq { opacity: 1; }
+.atlas .ins-div-esq { right: 7px; }
+.atlas .ins-div-der { left: 7px; }
+
+/* ## No teléfono o divisor remata onde remata o mapa
+   Ía de arriba abaixo da xanela, e nun teléfono iso quere dicir por riba
+   da barra da marca, por riba da folla das capas e por riba da barra de
+   abaixo: unha raia amarela cruzando tres paneis opacos que non teñen
+   dous lados que comparar. E a asa, que vai ao medio da raia, caía dentro
+   da folla, onde non hai nada que arrastrar.
+
+   O divisor corta o MAPA, así que mide o que mide o mapa: de debaixo da
+   barra ata onde empeza a folla. A asa volve caer no medio do que se
+   compara, que é onde a man a busca.
+
+   Vai aquí embaixo e non no bloque grande do teléfono por unha razón de
+   orde: as regras de arriba escríbense despois del no ficheiro e, coa
+   mesma forza, gañaría a última. Esta é a última. */
+@media (max-width: 860px) {
+  .atlas .ins-divisor {
+    top: 74px; bottom: calc(var(--baixo, 0px) + 8px);
+    --etiq-alto: 10px;
+  }
+  .atlas .ins-div-etiq { max-width: 40vw; }
+}
+
+/* O mapa de 1956, recortado.
+   
+   Probei primeiro a enmascarar o lenzo do mapa principal, e está mal:
+   MapLibre debuxa TODO nun só lenzo, así que a máscara non recorta a capa
+   do voo senón o mapa enteiro. A metade esquerda quedaba en branco.
+   
+   Unha capa non se pode recortar soa dentro dun lenzo compartido. Así que
+   o voo vai nun segundo mapa, que só leva esa capa e nada máis, e é ese o
+   que se recorta. Vaise sincronizando co primeiro, e como os dous teñen o
+   mesmo centro e o mesmo zoom, os dous lados son o mesmo encadre ata o
+   píxel, que é a condición de que unha comparación sexa unha comparación. */
+.atlas .mapa-1956 {
+  position: absolute; inset: 0; z-index: 2;
+  pointer-events: none;
+  display: none;
+}
+.atlas.comparando .mapa-1956 {
+  display: block;
+  clip-path: inset(0 0 0 var(--corte, 50%));
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   As asas do carril do tempo
+   ══════════════════════════════════════════════════════════════════════
+
+   Oito anos que se poden premer, co seu rótulo. Non son os 122 fitos: con
+   122 rótulos non hai carril, hai unha mancha; con ningún hai que adiviñar
+   onde premer.
+
+   O alto mínimo é 24 px porque a porta de accesibilidade o esixe en
+   escritorio, e tiña razón: unha asa de 21 px é unha asa que se falla. */
+/* As asas son pastillas nun carril propio, debaixo dos puntiños: nada de
+   puntos con rótulo pegados enriba das marcas. A acesa vai chea. */
+.atlas .asas { position: absolute; left: 0; right: 0; top: 38px; height: 22px; }
+.atlas .asas button {
+  position: absolute; transform: translateX(-50%);
+  display: inline-flex; align-items: center;
+  min-height: 20px; padding: 2px 9px;
+  border: 1px solid color-mix(in oklab, var(--ink-soft) 26%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--panel) 85%, transparent);
+  cursor: pointer;
+  font-family: var(--gal-mono); font-size: 8.5px; line-height: 1;
+  color: var(--ink-soft); white-space: nowrap;
+  transition: color var(--gal-mov-ui), border-color var(--gal-mov-ui),
+              background var(--gal-mov-ui);
+}
+/* O punto interior morreu: a pastilla enteira é a asa. */
+.atlas .asas button i { display: none; }
+/* As asas sen rótulo son un puntiño premible, non unha pastilla baleira. */
+.atlas .asas button:not(:has(span)) {
+  min-height: 0; padding: 3px; border-radius: 50%;
+  background: var(--ink-soft); border: 0; opacity: .5;
+  top: -8px;
+}
+.atlas .asas button:hover {
+  color: var(--ink); border-color: var(--ink-soft);
+}
+.atlas .asas button.aquí {
+  background: var(--accent-forte); color: #fff;
+  border-color: var(--accent-forte);
+}
+
+/* Que a escala está comprimida dise, e dise no carril. */
+.atlas .carril-aviso {
+  font-family: var(--gal-mono); font-size: 8.5px; color: var(--ink-soft);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   O coach
+   ══════════════════════════════════════════════════════════════════════
+
+   Nunha esquina, non por riba de todo. Un coach que bloquea a pantalla
+   obriga a lelo, e o que consegue é que se peche sen ler. */
+.atlas .ins-coach {
+  position: absolute; left: 50%; bottom: 92px;
+  z-index: 70; width: min(430px, 90vw); padding: 20px 22px 16px;
+  border-radius: 20px;
+  box-shadow: 0 18px 50px color-mix(in oklab, var(--scrim) 30%, transparent);
+  animation: ins-coach-entra .48s var(--mola) both;
+}
+@keyframes ins-coach-entra {
+  from { opacity: 0; transform: translate(-50%, 22px) scale(.96); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+/* ## E cando o que sinala está abaixo, sóbese
+   O paso das capas fala da folla de abaixo, e a tarxeta estaba
+   exactamente enriba dela: dicía «mira isto» tapando isto. O sitio non o
+   decide o CSS, decídeo a medida (está no compoñente): compáranse as dúas
+   colocacións e vaise á que menos tape. Aquí só se escriben as dúas. */
+.atlas .ins-coach.arriba { top: 88px; bottom: auto; }
+.atlas .ins-coach.arriba { animation-name: ins-coach-baixa; }
+@keyframes ins-coach-baixa {
+  from { opacity: 0; transform: translate(-50%, -22px) scale(.96); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* Os pasos, como chanzos: dise canto queda sen ter que ler o número. */
+.atlas .ins-coach-pasos {
+  display: flex; gap: 5px; margin-bottom: 12px;
+}
+.atlas .ins-coach-pasos i {
+  height: 3px; flex: 1; border-radius: 99px;
+  background: var(--edge);
+  transition: background .45s var(--mola), flex .45s var(--mola);
+}
+.atlas .ins-coach-pasos i.feito { background: color-mix(in oklab, var(--accent-forte) 45%, transparent); }
+.atlas .ins-coach-pasos i.aquí { background: var(--accent-forte); flex: 2.2 1; }
+
+.atlas .ins-coach-conta {
+  margin: 0; font-family: var(--gal-mono); font-size: 9px;
+  color: var(--ink-soft); letter-spacing: .12em; text-transform: uppercase;
+}
+.atlas .ins-coach h3 {
+  margin: 7px 0 8px; font-family: var(--gal-serif); font-weight: 500;
+  font-size: 21px; line-height: 1.2; color: var(--ink);
+}
+.atlas .ins-coach p {
+  margin: 0; font-size: 13px; line-height: 1.62; color: var(--ink-soft);
+}
+/* O derradeiro botón vai máis feito e máis verde: é o que remata, e ten
+   que verse que remata. O verde é o da lente acesa, así que a tarxeta
+   despídese coa cor da sección na que quedas. */
+.atlas .ins-coach-fin {
+  padding-inline: 20px;
+  background: var(--lente-terra-forte);
+  box-shadow: 0 4px 16px color-mix(in oklab, var(--lente-terra-forte) 42%, transparent);
+}
+.atlas .ins-coach-fin:hover {
+  background: var(--lente-terra);
+  box-shadow: 0 7px 22px color-mix(in oklab, var(--lente-terra-forte) 52%, transparent);
+}
+/* A folla remata sempre coa mesma cor, non coa da lente que se estea a
+   mirar: o titorial fala do sitio enteiro e non dunha sección. */
+
+.atlas .ins-coach-pes {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; margin-top: 18px;
+}
+/* No derradeiro paso non hai «saltar», e sen el o grupo da dereita
+   subiríase á esquerda: mándase el só ao final. */
+.atlas .ins-coach-pes > .ins-coach-mover:only-child { margin-left: auto; }
+.atlas .ins-coach-mover { display: flex; gap: 8px; }
+.atlas .ins-coach-pes button {
+  min-height: 32px; padding: 7px 15px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 12px; font-weight: 600;
+  transition: background .24s var(--mola), color .24s,
+              border-color .24s, transform .24s var(--mola);
+}
+.atlas .ins-coach-pes button:active { transform: scale(.96); }
+.atlas .ins-coach-fóra,
+.atlas .ins-coach-atras {
+  border: 1px solid transparent; background: none; color: var(--ink-soft);
+}
+.atlas .ins-coach-fóra:hover,
+.atlas .ins-coach-atras:hover { color: var(--ink); background: var(--panel2); }
+.atlas .ins-coach-seg {
+  border: 0; background: var(--accent-forte); color: var(--panel);
+  box-shadow: 0 3px 12px color-mix(in oklab, var(--accent-forte) 34%, transparent);
+}
+.atlas .ins-coach-seg:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px color-mix(in oklab, var(--accent-forte) 44%, transparent);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   O foco do titorial: desenfoque, non recadro
+   ══════════════════════════════════════════════════════════════════════
+   O recadro sinalaba ben unha peza pequena e moi mal a escena: un
+   rectángulo no medio do mapa non é «o mapa», é un anaco de Galicia ao
+   chou. Agora esbórrase todo o que non se está a contar e o que se conta
+   queda nítido, el só. `filter` no propio elemento e non `backdrop-filter`
+   sobre un veo: o mapa é un lenzo WebGL e o esborrado do fondo recórtase
+   mal por riba del (xa nos pasou co veo da silueta). */
+.atlas .esvaído {
+  filter: blur(5px) saturate(.72);
+  opacity: .58;
+  pointer-events: none;
+  transition: filter .5s cubic-bezier(.2, 0, .2, 1),
+              opacity .5s cubic-bezier(.2, 0, .2, 1);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   A etiqueta dun punto, no canto dunha ficha baleira
+   ══════════════════════════════════════════════════════════════════════ */
+/* Céntrase con marxes automáticas e non cun transform, para que a
+   animación de entrada (que é un transform) non a mova de sitio. */
+.atlas .ins-punto {
+  position: absolute; left: 0; right: 0; bottom: 190px;
+  margin-inline: auto; width: max-content;
+  z-index: 28; display: flex; align-items: center; gap: 11px;
+  padding: 10px 12px 10px 15px; max-width: min(520px, 78vw);
+  border-radius: 16px;
+  animation: ins-lenda-entra .3s var(--mola) both;
+}
+/* Coa folla da dereita aberta, a etiqueta céntrase no que queda de mapa:
+   centrada na xanela enteira metíase debaixo da folla e dos controis. */
+.atlas.recollido .ins-punto {
+  right: 436px; max-width: min(520px, calc(100vw - 560px));
+}
+/* O bolo leva a cor da capa e un halo tenue da mesma cor: é o mesmo
+   sinal que o anel que se debuxa no mapa, dito en pequeno. */
+.atlas .ins-punto-bolo {
+  width: 11px; height: 11px; border-radius: 50%; flex: none;
+  background: var(--cor, var(--accent-forte));
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--cor, var(--accent-forte)) 22%, transparent);
+}
+.atlas .ins-punto-texto { min-width: 0; }
+/* O nome enteiro, dobrando se fai falta: «Museo Etnográfico e da Historia
+   de San Paio de…» cortado con puntos non é un nome, é un recorte. */
+.atlas .ins-punto-texto b {
+  display: block; font-family: var(--gal-serif); font-weight: 400;
+  font-size: 14.5px; line-height: 1.3; color: var(--ink);
+  overflow-wrap: break-word;
+}
+.atlas .ins-punto-texto small {
+  display: block; margin-top: 2px;
+  font-family: var(--gal-mono); font-size: 9px; color: var(--ink-soft);
+  letter-spacing: .02em;
+}
+.atlas .ins-punto-fonte {
+  flex: none; min-height: 28px; padding: 5px 13px;
+  border: 1px solid color-mix(in oklab, var(--accent-forte) 40%, transparent);
+  border-radius: 999px; background: none;
+  font-family: var(--gal-mono); font-size: 9.5px; color: var(--accent-forte);
+  cursor: pointer; text-decoration: none;
+  transition: background var(--gal-mov-ui), color var(--gal-mov-ui);
+}
+.atlas .ins-punto-fonte:hover { background: var(--accent-forte); color: #fff; }
+.atlas .ins-punto-x {
+  flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%;
+  background: none; display: grid; place-items: center;
+  color: var(--ink-soft); font-size: 16px; line-height: 1; cursor: pointer;
+}
+.atlas .ins-punto-x:hover { color: var(--ink); background: var(--panel2); }
+
+/* O desenfoque de fóra de Galicia FOI, e a súa marcha é unha decisión.
+
+   Era un `backdrop-filter` recortado á silueta do país, e o recorte non
+   distinguía o que cruzaba a costa: o nome de Ferrol lía «errol» porque o
+   efe caía sobre a ría, os puntos do litoral eran medio círculo nítido e
+   medio borrón, e os controis do mapa que quedaban debaixo saían
+   desenfocados enteiros. O que aparta o de fóra agora é só o veo de
+   dentro do lenzo, que vai DEBAIXO dos nomes e dos puntos e por iso non
+   pode cortar nada. */
+
+/* ══════════════════════════════════════════════════════════════════════
+   O que a comparación tapaba
+   ══════════════════════════════════════════════════════════════════════
+
+   Coa comparación acesa había tres cousas unhas enriba doutras: os
+   rótulos «hoxe» e «1956» quedaban debaixo do buscador, o control da
+   viaxe no tempo saía por riba dos modos, e a escala pisaba o panel de
+   capas.
+
+   Non é un fallo de cada peza: é que ningunha sabía que as outras
+   existían. Aquí dise. */
+
+/* Os rótulos do divisor baixan por debaixo da cabeceira. Nunha variable e
+   non nun número solto: no teléfono o propio divisor xa arranca por
+   debaixo da barra, así que alí este desprazamento sobra, e escrito como
+   `top: 62px` gañaba por vir despois no ficheiro e púñaos no 136. */
+.atlas .ins-div-etiq { top: var(--etiq-alto, 62px); }
+
+/* O deslizador da viaxe morreu: a comparación É a viaxe. */
+
+/* A escala segue tendo o seu chanzo, por riba do lenzo e por baixo dos
+   paneis que len. */
+.atlas .ins-escala { z-index: 21; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   D7 · A atmosfera
+   ══════════════════════════════════════════════════════════════════════
+
+   Tres cousas, e ningunha se move soa nin tapa contido. A regra do plan:
+   se hai que agardar a que remate para ler, sobra.
+
+   1. A viñeta: un escurecemento suave dos bordos que centra a mirada no
+      país. Non se anima.
+   2. O resplandor da lente: un brillo tenue da cor da lente acesa, arriba
+      á esquerda, detrás dos paneis. Cambia coa lente, e é o único sitio
+      onde a cor da lente toca o fondo.
+   3. O gran de papel, só no modo arquivo: a trama fina dun papel de
+      verdade, feita con dous gradientes repetidos. Sen imaxes.            */
+
+.atlas .escena::after {
+  content: "";
+  position: absolute; inset: 0; z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(ellipse 130% 110% at 50% 42%,
+    transparent 62%,
+    color-mix(in oklab, var(--map-sea-deep) 55%, transparent) 100%);
+}
+
+.atlas .escena::before {
+  content: "";
+  position: absolute; inset: 0; z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(ellipse 60% 50% at 18% 22%,
+    color-mix(in oklab, var(--accent) 7%, transparent), transparent 70%);
+  transition: background .9s ease;
+}
+
+/* O gran do arquivo. Dous gradientes minúsculos repetidos len como fibra
+   de papel; unha imaxe de ruído sería máis fiel e custaría unha petición e
+   un peso que isto non precisa. */
+[data-modo="arquivo"] .atlas .escena::after {
+  background:
+    repeating-linear-gradient(92deg,
+      color-mix(in oklab, var(--ink) 2%, transparent) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(2deg,
+      color-mix(in oklab, var(--ink) 1.5%, transparent) 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse 130% 110% at 50% 42%,
+      transparent 62%,
+      color-mix(in oklab, var(--map-sea-deep) 55%, transparent) 100%);
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   Os grupos dos destacados
+   ══════════════════════════════════════════════════════════════════════ */
+
+.atlas .dest-cab {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin: 0 0 8px; padding-bottom: 5px;
+  border-bottom: 1px solid var(--hair);
+}
+.atlas .dest-cab span {
+  font-family: var(--gal-serif); font-size: 15px; color: var(--ink);
+}
+.atlas .dest-cab em {
+  font-style: normal; font-family: var(--gal-mono); font-size: 10px;
+  color: var(--ink-soft); font-variant-numeric: tabular-nums;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   A lista da xente, agrupada por familia de oficio
+   ══════════════════════════════════════════════════════════════════════
+
+   Cada familia é unha cabeceira co seu reconto que se abre ao premer.
+   Empeza pregada: seis mil filas dunha vez non son unha lista, son unha
+   parede. Dentro, cada persoa co seu ano, o seu oficio, e o clic que voa
+   ao seu punto no mapa. */
+.atlas .xente-grupo { margin-top: 16px; }
+.atlas .xente-cab {
+  width: 100%; border: 0; background: none; cursor: pointer;
+  font: inherit; text-align: left;
+  transition: opacity var(--gal-mov-ui);
+}
+.atlas .xente-cab:hover { opacity: .75; }
+.atlas .xente-bolo {
+  display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--cor, var(--accent-forte)); margin-right: 8px;
+}
+.atlas .xente-fila {
+  display: flex; align-items: baseline; gap: 12px;
+  width: 100%; padding: 6px 8px;
+  border: 0; border-radius: 10px; background: none; cursor: pointer;
+  text-align: left; color: var(--ink); font: inherit;
+  transition: background var(--gal-mov-ui);
+}
+.atlas .xente-fila:hover { background: var(--panel2); }
+.atlas .xente-ano {
+  flex: none; width: 42px; text-align: right;
+  font-family: var(--gal-mono); font-size: 10px; color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.atlas .xente-quen { flex: 1; min-width: 0; display: grid; gap: 0; }
+.atlas .xente-quen b {
+  font-size: 12.5px; font-weight: 600; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.atlas .xente-quen small { font-size: 10.5px; color: var(--ink-soft); }
+.atlas .xente-mais { margin-top: 6px; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   As pastillas deixan de ser píldoras
+   ══════════════════════════════════════════════════════════════════════
+
+   Eran cápsulas de radio 999 co bordo da súa cor, e nunha columna de
+   dezasete cousas as cápsulas len como botóns de acción, non como filtros.
+   Agora son a mesma linguaxe ca o panel de capas: un punto da cor, o nome,
+   a cifra en tabular, e un tinte suave cando está acesa. */
+.atlas .pastillas { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; }
+.atlas .pastillas button {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 28px; padding: 4px 10px;
+  border: 1px solid var(--hair); border-radius: 7px;
+  background: none; cursor: pointer;
+  font: inherit; font-size: 11.5px; color: var(--ink-soft);
+  transition: border-color var(--gal-mov-ui), background var(--gal-mov-ui),
+    color var(--gal-mov-ui);
+}
+.atlas .pastillas button::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--cor-pastilla, var(--ink-soft));
+  opacity: .5;
+}
+.atlas .pastillas button:hover { border-color: var(--ink-soft); color: var(--ink); }
+.atlas .pastillas button[aria-pressed="true"] {
+  border-color: color-mix(in oklab, var(--cor-pastilla, var(--accent)) 55%, transparent);
+  background: color-mix(in oklab, var(--cor-pastilla, var(--accent)) 10%, transparent);
+  color: var(--ink);
+}
+.atlas .pastillas button[aria-pressed="true"]::before { opacity: 1; }
+.atlas .pastillas b {
+  font-family: var(--gal-mono); font-size: 10px; font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Quen fai isto
+   ══════════════════════════════════════════════════════════════════════
+   Vai centrada e non nun costado. As follas laterais son para o que se
+   consulta mentres se mira o mapa; isto lese unha vez e péchase, así que
+   pide o medio da pantalla e non compartilo con nada. */
+.atlas .ins-quen-veo {
+  position: fixed; inset: 0; z-index: 96;
+  display: grid; place-items: center; padding: 24px;
+  background: color-mix(in oklab, var(--scrim) 34%, transparent);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  animation: ins-quen-veo-entra .3s ease both;
+}
+@keyframes ins-quen-veo-entra { from { opacity: 0; } to { opacity: 1; } }
+/* ── Unha folla que non rola ──────────────────────────────────────────
+   A caixa ten un alto fixo e non ten barra: o que hai dentro cabe ou non
+   se pon. Iso obriga a medir o texto en vez de deixalo medrar, que é
+   precisamente o que lle pasaba á versión anterior, cunha columna de
+   catrocentos píxeles de agradecemento que ninguén vía porque quedaba por
+   debaixo do bordo.
+
+   O alto vai a `dvh` e non a `vh`: nun teléfono a barra do navegador
+   entra e sae, e `vh` mide a pantalla sen a barra, así que a folla saía
+   cortada por abaixo xusto ao abrila. */
+.atlas .ins-quen {
+  position: relative; overflow: hidden;
+  width: min(600px, 100%); height: min(760px, calc(100dvh - 28px));
+  display: flex; flex-direction: column;
+  padding: 24px 34px 18px; border-radius: 24px;
+  box-shadow: var(--shadow);
+  animation: ins-quen-entra .42s var(--mola) both;
+}
+@keyframes ins-quen-entra {
+  from { opacity: 0; transform: translateY(12px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+/* Un halo moi baixo detrás da cabeceira. Non se ve como unha mancha: o
+   que fai é que a folla teña un arriba e un abaixo, que é o que lle
+   faltaba a unha caixa branca de seiscentos por setecentos. */
+.atlas .ins-quen::before {
+  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  top: -180px; left: 50%; width: 520px; height: 380px;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side,
+    color-mix(in oklab, var(--accent-forte) 15%, transparent), transparent);
+}
+
+/* Os chanzos, os mesmos que no titorial: dúas follas e dise cal. */
+.atlas .ins-quen-chanzos {
+  position: relative; z-index: 1;
+  display: flex; gap: 6px; margin: 0 40px 22px 0;
+}
+.atlas .ins-quen-chanzos i {
+  height: 3px; flex: 1; border-radius: 99px; background: var(--edge);
+  transition: background .45s var(--mola), flex .45s var(--mola);
+}
+.atlas .ins-quen-chanzos i.feito {
+  background: color-mix(in oklab, var(--accent-forte) 45%, transparent);
+}
+.atlas .ins-quen-chanzos i.aquí { background: var(--accent-forte); flex: 2.2 1; }
+
+/* A folla ocupa o que sobra e non máis. O `min-height: 0` non é adorno:
+   sen el un fillo flex négase a encoller por debaixo do seu contido e a
+   caixa medra por fóra do alto fixo. */
+.atlas .ins-quen-folla {
+  position: relative; z-index: 1;
+  flex: 1; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center;
+  animation: ins-quen-folla-entra .42s var(--mola) both;
+}
+/* ## Cando o contido non cabe
+   Encólleo o compoñente, que o mide no navegador, e entón o contido vai
+   ARRIBA. Centrado, o que sobra córtase polos dous lados: así saía o
+   título da segunda folla partido pola metade nunha pantalla que non era
+   na que se mediu. */
+.atlas .ins-quen-folla.ins-quen-cabe { justify-content: flex-start; }
+.atlas .ins-quen-dentro {
+  transform-origin: top center;
+  display: flex; flex-direction: column;
+}
+@keyframes ins-quen-folla-entra {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: none; }
+}
+/* A cara da marca preside, e é a mesma que na columna e na lapela: tres
+   sitios distintos e un só debuxo. */
+.atlas .ins-quen-cara {
+  width: 66px; height: 70px; object-fit: contain;
+  display: block; margin-bottom: 18px;
+}
+.atlas .ins-quen h3 {
+  margin: 3px 0 1px; font-family: var(--gal-serif); font-weight: 500;
+  font-size: 30px; line-height: 1.14; color: var(--ink);
+  letter-spacing: -.01em;
+}
+.atlas .ins-quen-oficio {
+  margin: 0 0 20px; font-family: var(--gal-mono); font-size: 10.5px;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--accent-forte);
+}
+.atlas .ins-quen-folla p:not(.micro):not(.ins-quen-oficio) {
+  margin: 0 0 14px; font-size: 13.5px; line-height: 1.7; color: var(--ink-soft);
+}
+.atlas .ins-quen .micro { margin-bottom: 10px; }
+
+/* ── A folla das grazas ───────────────────────────────────────────────
+   Este atlas non ten nin un dato propio, e a lista das casas que o
+   sosteñen non se escribe: sae do mesmo rexistro de fontes que sostén
+   cada cifra da pantalla.
+
+   Vai en dúas columnas e en letra pequena porque son máis de vinte nomes
+   e algúns miden sesenta caracteres. En columnas lese como unha lista de
+   créditos, que é o que é; nunha soa liña seguida lese como unha nota ao
+   pé, que é o contrario do que aquí se quere dicir. */
+.atlas .ins-quen-listaxe-tit {
+  margin: 4px 0 10px; padding-top: 14px; border-top: 1px solid var(--hair);
+  font-family: var(--gal-mono); font-size: 9.5px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--ink-soft);
+}
+.atlas .ins-quen-listaxe {
+  margin: 0 0 7px; padding: 0; list-style: none;
+  columns: 2; column-gap: 30px;
+  font-size: 11.5px; line-height: 1.36; color: var(--ink-soft);
+}
+.atlas .ins-quen-listaxe li {
+  break-inside: avoid; margin-bottom: 5px; padding-left: 11px;
+  position: relative;
+}
+/* Un punto pequeno e da cor da casa. Marca a entrada sen facer viñeta. */
+.atlas .ins-quen-listaxe li::before {
+  content: ""; position: absolute; left: 0; top: .52em;
+  width: 4px; height: 4px; border-radius: 50%;
+  background: color-mix(in oklab, var(--accent-forte) 55%, transparent);
+}
+.atlas .ins-quen-pe {
+  margin: 0; padding-top: 12px; border-top: 1px solid var(--hair);
+}
+.atlas .ins-quen-folla p.ins-quen-pe {
+  font-size: 12px; line-height: 1.55;
+  color: color-mix(in oklab, var(--ink-soft) 78%, transparent);
+}
+
+/* ── As tres cifras da primeira folla ─────────────────────────────────
+   A folla de quen fai isto quedaba baleira mentres a das grazas rebentaba.
+   Isto non é recheo: é o que faltaba dicir, que é de que tamaño é a cousa
+   da que se está a falar. As cifras veñen de `conta.json`, coma todas. */
+.atlas .ins-quen-cifras {
+  display: flex; gap: 26px; margin: 4px 0 18px;
+  padding-top: 15px; border-top: 1px solid var(--hair);
+}
+.atlas .ins-quen-cifras div { display: flex; flex-direction: column; gap: 2px; }
+.atlas .ins-quen-cifras dt {
+  font-family: var(--gal-serif); font-size: 22px; line-height: 1;
+  color: var(--accent-forte);
+}
+.atlas .ins-quen-cifras dd {
+  margin: 0; font-family: var(--gal-mono); font-size: 9px;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft);
+}
+
+/* A ligazón non é un botón: é unha sinatura. Leva fóra, e por iso a
+   frecha. */
+.atlas .ins-quen-ligazon {
+  display: inline-flex; align-self: flex-start; align-items: center; gap: 7px;
+  margin-top: 6px;
+  padding: 9px 17px; border-radius: 999px;
+  background: var(--accent-forte); color: var(--panel);
+  font-size: 12.5px; font-weight: 600; text-decoration: none;
+  box-shadow: 0 3px 14px color-mix(in oklab, var(--accent-forte) 36%, transparent);
+  transition: transform .26s var(--mola), box-shadow .26s;
+}
+.atlas .ins-quen-ligazon:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 7px 20px color-mix(in oklab, var(--accent-forte) 46%, transparent);
+}
+.atlas .ins-quen-ligazon svg { width: 13px; height: 13px; }
+
+/* ── O pé ─────────────────────────────────────────────────────────────
+   A mesma orde que no titorial: o que avanza vai á dereita, sempre no
+   mesmo sitio, e o que remata ocupa ese mesmo sitio para non obrigar a
+   cruzar a folla no último paso. */
+.atlas .ins-quen-pes {
+  position: relative; z-index: 1;
+  display: flex; justify-content: flex-end; align-items: center;
+  gap: 8px; margin-top: 13px;
+}
+.atlas .ins-quen-pes button {
+  min-height: 34px; padding: 8px 17px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 12.5px; font-weight: 600;
+  transition: background .24s var(--mola), color .24s,
+              border-color .24s, transform .24s var(--mola);
+}
+.atlas .ins-quen-pes button:active { transform: scale(.96); }
+.atlas .ins-quen-atras {
+  margin-right: auto;
+  border: 1px solid transparent; background: none; color: var(--ink-soft);
+}
+.atlas .ins-quen-atras:hover { color: var(--ink); background: var(--panel2); }
+.atlas .ins-quen-seg {
+  border: 0; background: var(--accent-forte); color: var(--panel);
+  box-shadow: 0 3px 12px color-mix(in oklab, var(--accent-forte) 34%, transparent);
+}
+.atlas .ins-quen-seg:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px color-mix(in oklab, var(--accent-forte) 44%, transparent);
+}
+/* O que despide vai coa cor da lente da terra, igual có titorial: as dúas
+   follas que se pechan a man péchanse coa mesma cor. */
+.atlas .ins-quen-fin {
+  padding-inline: 20px;
+  background: var(--lente-terra-forte);
+  box-shadow: 0 4px 16px color-mix(in oklab, var(--lente-terra-forte) 42%, transparent);
+}
+.atlas .ins-quen-fin:hover {
+  background: var(--lente-terra);
+  box-shadow: 0 7px 22px color-mix(in oklab, var(--lente-terra-forte) 52%, transparent);
+}
+
+/* ── Cando a pantalla non dá para tanto ───────────────────────────────
+   A folla non rola, así que se a pantalla é estreita ou baixa o que se
+   move é o tamaño da letra, non a barra. Mídese aquí e non se deixa ao
+   azar: nun teléfono de 360 por 640 a folla das grazas leva vinte e
+   catro nomes, e a esa altura o texto ten que baixar de trece a doce e
+   pico para que caiban os dous parágrafos e a lista. */
+@media (max-width: 620px) {
+  .atlas .ins-quen { padding: 20px 22px 16px; border-radius: 20px; }
+  .atlas .ins-quen h3 { font-size: 26px; }
+  .atlas .ins-quen-cara { width: 56px; height: 60px; margin-bottom: 14px; }
+  .atlas .ins-quen-folla p:not(.micro):not(.ins-quen-oficio) {
+    font-size: 12.5px; line-height: 1.58; margin-bottom: 11px;
+  }
+  /* ## Por que nun teléfono a lista deixa de ser lista
+     Dúas columnas de cento corenta píxeles parten «Comisión pola
+     Recuperación da Memoria Histórica da Coruña» en tres liñas e deixan
+     media columna en branco ao lado. Medido: en columnas a lista ocupa
+     trescentos trinta píxeles, e seguida, cos nomes separados por un
+     punto, douscentos vinte. Nunha folla que non rola eses cento dez
+     píxeles son o parágrafo das grazas.
+
+     Segue sendo a mesma lista e os mesmos nomes: o que muda é que se le
+     como unha liña de créditos e non como unha táboa esgazada. */
+  .atlas .ins-quen-listaxe {
+    columns: auto; font-size: 10.5px; line-height: 1.55;
+  }
+  .atlas .ins-quen-listaxe-tit { padding-top: 11px; margin-bottom: 8px; }
+  .atlas .ins-quen .micro { margin-bottom: 8px; }
+  .atlas .ins-quen-listaxe li {
+    display: inline; margin: 0; padding: 0;
+  }
+  .atlas .ins-quen-listaxe li::before { content: none; }
+  .atlas .ins-quen-listaxe li:not(:last-child)::after {
+    content: " · "; color: color-mix(in oklab, var(--accent-forte) 60%, transparent);
+  }
+}
+@media (max-height: 720px) {
+  .atlas .ins-quen-cara { width: 52px; height: 56px; margin-bottom: 10px; }
+  .atlas .ins-quen h3 { font-size: 24px; }
+  .atlas .ins-quen-oficio { margin-bottom: 14px; }
+  .atlas .ins-quen-folla p:not(.micro):not(.ins-quen-oficio) {
+    font-size: 12.5px; line-height: 1.58; margin-bottom: 10px;
+  }
+  .atlas .ins-quen-listaxe { font-size: 10.5px; line-height: 1.32; }
+  .atlas .ins-quen-listaxe li { margin-bottom: 4px; }
+  .atlas .ins-quen-listaxe-tit { padding-top: 10px; margin-bottom: 8px; }
+  .atlas .ins-quen-pe { padding-top: 9px; }
+}
+/* Por debaixo disto xa non hai tamaño de letra que arranxe nada, e antes
+   ca dar unha folla cortada dáse unha que rola. Dise aquí para que quede
+   escrito que é o último recurso e non o comportamento. */
+@media (max-height: 660px) and (max-width: 620px) {
+  .atlas .ins-quen-folla { overflow-y: auto; justify-content: flex-start; }
+}
+@media (max-height: 520px) {
+  .atlas .ins-quen-folla { overflow-y: auto; justify-content: flex-start; }
+}
+.atlas .ins-quen-peche {
+  position: absolute; top: 14px; right: 14px;
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 0; background: var(--panel2); cursor: pointer;
+  font-size: 19px; line-height: 1; color: var(--ink-soft);
+  transition: color var(--gal-mov-ui), transform .3s var(--mola);
+}
+.atlas .ins-quen-peche:hover {
+  color: var(--ink); transform: rotate(90deg);
+}
+
+/* ── O pé de atribucións do mapa ──────────────────────────────────────
+   MapLibre xunta nunha liña o crédito de todas as fontes acesas, e ao
+   despregalo saía unha tira que cruzaba a pantalla de lado a lado. As
+   cadeas acurtáronse e unificáronse onde eran do mesmo organismo; aquí
+   ponse o teito para que, aínda con todas as capas acesas, a tarxeta
+   dobre en dúas liñas curtas en vez de facer unha longa. */
+.atlas .maplibregl-ctrl-attrib-inner {
+  max-width: min(400px, 62vw);
+  white-space: normal; line-height: 1.5;
+}
+@media (max-width: 860px) {
+  .atlas .maplibregl-ctrl-attrib-inner { max-width: 76vw; font-size: 9px; }
+}
+
+@media (max-width: 860px) {
+  /* Os controis soltos van aos corenta e catro enteiros: están sós no
+     medio do mapa e non teñen veciños que perdoen a puntería.
+     Os fondos xa non están aquí: as súas medidas son as do carril, e
+     escritas dúas veces desviábanse (a cápsula quedou en corenta e seis
+     mentres o rótulo de dentro precisaba cincuenta e seis). */
+  .atlas .ins-pechar { width: 44px; height: 44px; }
+  .atlas .ins-zoom button { min-width: 44px; min-height: 44px; }
+  .atlas .ins-quen-peche { width: 44px; height: 44px; }
+  .atlas .ins-coach-pes button { min-height: 44px; }
+}
+
+@media (max-width: 860px) {
+  .atlas .ins-modo-op { min-height: 44px; }
+  .atlas .ins-quen-ligazon { min-height: 44px; padding-block: 12px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Teléfono deitado
+   ══════════════════════════════════════════════════════════════════════
+   Nun teléfono apaisado a pantalla ten trescentos noventa píxeles de
+   alto, e a columna de controis mide trescentos trinta: ancorada a cento
+   corenta do fondo saía cento catorce píxeles por riba do bordo, co
+   botón de viaxar no tempo directamente fóra da vista. Aquí a columna
+   deitase e vai por diante do bordo de abaixo, que é o único sitio onde
+   sobra ancho e non sobra alto. */
+@media (orientation: landscape) and (max-height: 520px) {
+  /* Deitado o carril vólvese fila: alto non sobra e ancho si. */
+  .atlas .ins-controis {
+    flex-direction: row; align-items: center; width: auto;
+    bottom: 12px; right: 16px; gap: 8px;
+  }
+  .atlas .ins-controis.apartado { right: 16px; }
+  .atlas .ins-mapa { width: auto; }
+  .atlas .ins-mapa-botn { width: 56px; height: 50px; border-radius: 15px; }
+  .atlas .ins-fondo {
+    width: auto; grid-auto-flow: column;
+    grid-auto-columns: 50px; grid-auto-rows: 50px;
+    padding: 4px; border-radius: 15px;
+  }
+  .atlas .ins-fondo-burb {
+    left: 4px; top: 4px; width: 50px; height: 50px; border-radius: 12px;
+    transform: translateX(calc(var(--idx, 0) * 50px)) translateY(0);
+  }
+  .atlas .ins-fondo button { width: 50px; height: 50px; border-radius: 12px; }
+  .atlas .ins-zoom { flex-direction: row; }
+  .atlas .ins-zoom button { min-width: 40px; min-height: 40px; }
+
+  /* As utilidades soben ao alto, que deitado si está libre, e a folla
+     ocupa o que lle queda. */
+  .atlas .ins-utilidades { top: 12px; bottom: auto; right: 16px; }
+  /* Por riba da escala, medida: os sesenta e catro que había escritos aquí
+     valían mentres a atribución era unha liña, e con tres métese dentro
+     dela. É a mesma conta que en vertical, co mesmo aire de oito. */
+  .atlas .ins-lingueta { bottom: calc(16px + var(--escala, 67px)); }
+  /* A columna da marca non pode comer media pantalla cando media
+     pantalla son cento noventa píxeles. */
+  .atlas .ins-esquerda { max-height: 74vh; width: min(300px, 42vw); right: auto; }
+
+  /* Deitado, a folla volve ao COSTADO. Como panel de abaixo ocupaba o
+     oitenta e dous por cento dun alto de trescentos noventa e deixaba o
+     mapa nunha franxa de setenta píxeles; e por riba tapaba a columna
+     das capas, que é o que se usa para mudar o que se ve. Nun teléfono
+     deitado o que sobra é ancho, así que a folla vólvese unha columna,
+     coma no escritorio, e o mapa e as capas seguen á vista. */
+  /* O ancho da folla dise UNHA vez: os controis apártanse por el, e con
+     dous números escritos á parte a fila de controis saíase dous
+     píxeles por un teléfono de setecentos corenta. */
+  .atlas { --folla: min(52%, 380px); }
+  .atlas .ins-dossier {
+    top: 0; bottom: 0; left: auto; right: 0;
+    height: 100%; width: var(--baixo);
+    border-top: 0; border-left: 1px solid var(--edge);
+    border-radius: 20px 0 0 20px;
+    transform: translateX(100%);
+    box-shadow: -14px 0 44px color-mix(in oklab, var(--scrim) 70%, transparent);
+  }
+  .atlas .ins-dossier.aberto { transform: none; }
+  /* E o que estea debaixo dela aparta, coma no escritorio. */
+  .atlas .ins-controis.apartado { right: calc(var(--baixo) + 12px); }
+  .atlas .ins-utilidades.apartado { right: calc(var(--baixo) + 12px); }
+  .atlas .ins-escala { max-width: 40vw; }
+}
+
+/* A liña de atribución convertida en porta do rexistro. Segue parecendo
+   texto, porque o é: o único que cambia é que se pode premer, e dise co
+   cursor e co subliñado que aparece ao pasar por riba. Un botón con
+   aspecto de botón aquí abaixo competiría coa escala. */
+.atlas .ins-atrib-porta {
+  /* A caixa da escala vai con `pointer-events: none` para non roubarlle
+     o arrastre ao mapa. O botón ten que devolvelos el, ou é un botón que
+     non se pode premer: pasou, e non se viu ata que unha proba tentou
+     premelo e o lenzo do mapa colleu o clic. */
+  pointer-events: auto;
+  display: block; text-align: left; cursor: pointer;
+  font: inherit; font-size: 8.5px; line-height: 1.4;
+  max-width: 100%;
+  transition: color var(--gal-mov-ui), border-color var(--gal-mov-ui);
+}
+.atlas .ins-atrib-porta:hover {
+  color: var(--accent-forte); border-color: var(--accent-forte);
+}

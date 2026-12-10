@@ -1,0 +1,42 @@
+/* MEDIDO, NON ESCOLLIDO. Xerado por `scripts/paleta.py`.
+ *
+ * A escala de superficies son pixeles reais do voo americano de
+ * 1956 e 1957 en tres zonas de Galicia, agrupados en Lab con k
+ * medias. Esixenselle paso de L* >= 6 entre dous seguidos e
+ * contraste >= 4.5 a 1 coa tinta que corresponda, que e a regra
+ * da WCAG. Cada superficie di cal e a sua tinta: unha escala que
+ * atravesa o medio non pode levar a mesma en todo o percorrido.
+ *
+ * NON se lles pasa a porta de delta E das categorias do mapa: unha
+ * escala ten que ter os chanzos preto, senon non e unha escala.
+ * Os acentos si a pasan, porque un acento si e unha categoria, e
+ * saen das fotografias que a propia paxina amosa.
+ *
+ * Voo americano 1956 e 1957 (serie B) · Instituto Geográfico Nacional
+ */
+:root {
+  /* Voo americano 1956, O Courel · L* 33 · tinta clara a 7.9:1 */
+  --gal-medido-lousa: #4d4d4d;
+  --gal-tinta-sobre-lousa: #f5f8fa;
+  /* Voo americano 1956, O Courel · L* 39 · tinta clara a 6.2:1 */
+  --gal-medido-granito: #5d5d5d;
+  --gal-tinta-sobre-granito: #f5f8fa;
+  /* Voo americano 1956, ría de Arousa · L* 49 · SEN TEXTO: o mellor que da e 4.3:1. Vale para
+     enchidos, bordos e bandas de figura, non para letra. */
+  --gal-medido-brisa-sen-texto: #757575;
+  /* Voo americano 1956, O Courel · L* 57 · SEN TEXTO: o mellor que da e 4.2:1. Vale para
+     enchidos, bordos e bandas de figura, non para letra. */
+  --gal-medido-papel-sen-texto: #898989;
+  /* Voo americano 1956, Terra Chá · L* 67 · tinta escura a 5.9:1 */
+  --gal-medido-cal: #a4a4a4;
+  --gal-tinta-sobre-cal: #1a2a37;
+  /* Voo americano 1956, Terra Chá · L* 78 · tinta escura a 8.2:1 */
+  --gal-medido-luz: #c1c1c1;
+  --gal-tinta-sobre-luz: #1a2a37;
+  /* Imaxe da categoría Lendas · L* 15 · croma 42 */
+  --gal-medido-acento-1: #132250;
+  /* Imaxe da categoría Lendas · L* 34 · croma 42 */
+  --gal-medido-acento-2: #334f86;
+  /* Imaxe da categoría Lendas · L* 66 · croma 33 */
+  --gal-medido-acento-3: #76a5d7;
+}

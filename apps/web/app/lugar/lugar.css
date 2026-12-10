@@ -1,0 +1,168 @@
+/* As páxinas de lugar.
+ *
+ * Non levan mapa. Son a cara lexible do arquivo: o que un buscador entende
+ * e o que le alguén que chegou aquí buscando o nome da súa parroquia. Todo
+ * o que din está tamén no atlas, e todo leva a fonte.
+ *
+ * Non se escribe unha cor: nómase un papel de `packages/core`, coma en todo
+ * o resto. A porta `cor-crua.py` compróbao.
+ */
+
+/* ## Estas páxinas teñen que poder baixar
+ *
+ * `globais.css` pon `html, body { height: 100%; overflow: hidden }`, e ten
+ * razón: o atlas é unha pantalla completa cun mapa, e alí unha barra de
+ * desprazamento é un erro. Aquí é o contrario. Sen isto, a páxina de Lugo
+ * medía mil píxeles e o resto estaba, pero non se podía chegar a el.
+ *
+ * Faise en dous andares. O de abaixo funciona en todas partes: a propia
+ * páxina é o que rola, dentro dun corpo que non rola. O de arriba, onde
+ * hai `:has()`, devólvelle o desprazamento ao documento, que é mellor no
+ * móbil porque é o que fai que a barra do enderezo se recolla ao baixar.
+ */
+.lugar {
+  height: 100%;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--gal-sans);
+  padding: 0 24px 96px;
+}
+html:has(.lugar), body:has(.lugar) { height: auto; overflow: visible; }
+html:has(.lugar) .lugar { height: auto; overflow: visible;
+                          min-height: 100vh; }
+.lugar-dentro { max-width: 780px; margin: 0 auto; }
+
+/* ── a cabeceira, que é a mesma marca do atlas ─────────────────────────── */
+.lugar-cab {
+  display: flex; align-items: center; gap: 14px;
+  padding: 26px 0 34px;
+}
+.lugar-cab img { width: 42px; height: 46px; }
+.lugar-marca {
+  font-family: var(--gal-serif); font-size: 15px; letter-spacing: .09em;
+  color: var(--ink); text-decoration: none;
+}
+.lugar-marca b { color: var(--accent-forte); font-weight: 600; }
+
+/* ── o título ──────────────────────────────────────────────────────────── */
+/* `.lugar p` é (0,1,1) e gañáballe a `.lugar-destaque`, que é (0,1,0): o
+   parágrafo do destaque saía a 17 px e en gris no canto de a 24 e en
+   verde, e o oco de 20 px baixo o título desaparecía. Por iso estas dúas
+   levan o `p` no selector: non é adorno, é o que fai que ganen. */
+.lugar p.lugar-onde {
+  font-size: 13px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.lugar h1 {
+  margin: 10px 0 0; font-family: var(--gal-serif); font-weight: 400;
+  font-size: clamp(38px, 8vw, 58px); line-height: 1.08;
+  letter-spacing: -.015em;
+}
+/* A frase máis rara que se pode dicir deste lugar con dato detrás. Vai
+   grande porque é o que fai que unha ficha de concello non sexa un
+   formulario. */
+.lugar p.lugar-destaque {
+  margin: 22px 0 0; font-family: var(--gal-serif);
+  font-size: clamp(19px, 3.6vw, 24px); line-height: 1.46;
+  color: var(--accent-forte);
+}
+
+.lugar-abrir {
+  display: inline-flex; align-items: center; gap: 9px;
+  margin-top: 26px; padding: 12px 20px; min-height: 44px;
+  border-radius: 999px; border: 1px solid var(--accent-forte);
+  background: var(--accent-forte); color: var(--panel);
+  font-size: 15px; font-weight: 600; text-decoration: none;
+}
+.lugar-abrir:hover { filter: brightness(1.08); }
+
+/* ── as seccións ───────────────────────────────────────────────────────── */
+.lugar section { margin-top: 52px; }
+.lugar h2 {
+  margin: 0 0 18px; font-family: var(--gal-serif); font-weight: 400;
+  font-size: 26px; letter-spacing: -.01em;
+}
+.lugar p { margin: 0 0 14px; font-size: 17px; line-height: 1.62;
+           color: var(--ink-soft); max-width: 64ch; }
+.lugar p b { color: var(--ink); font-weight: 600; }
+
+/* As tres cifras de cabeceira. Unha columna ou tres, e nada polo medio.
+   Con `auto-fit` collían dúas por fila no móbil e a terceira deixaba media
+   caixa baleira e gris ao seu carón, que parecía un dato que faltaba. */
+.lugar-cifras {
+  display: grid; grid-template-columns: 1fr;
+  gap: 1px; background: var(--hair); border: 1px solid var(--hair);
+  border-radius: 14px; overflow: hidden;
+}
+@media (min-width: 620px) {
+  .lugar-cifras { grid-template-columns: repeat(3, 1fr); }
+}
+.lugar-cifras > div { background: var(--panel); padding: 18px 20px; }
+.lugar-cifras .n {
+  display: block; font-family: var(--gal-serif); font-size: 28px;
+  color: var(--ink); line-height: 1.1;
+}
+.lugar-cifras .q {
+  display: block; margin-top: 7px; font-size: 12.5px; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--ink-soft);
+}
+
+/* ── o que hai, fonte por fonte ────────────────────────────────────────── */
+.lugar-cobertura { list-style: none; margin: 0; padding: 0;
+                   border-top: 1px solid var(--hair); }
+.lugar-cobertura li {
+  display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+  padding: 13px 2px; border-bottom: 1px solid var(--hair);
+}
+.lugar-cobertura .que { flex: 1 1 220px; font-size: 16px; color: var(--ink); }
+.lugar-cobertura .conta {
+  font-family: var(--gal-serif); font-size: 19px; color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+/* Un cero non se pinta coma un número: pínta se coma o que é, unha
+   ausencia comprobada. Se se pinta igual, lese coma un dato que falta. */
+.lugar-cobertura .nada { font-size: 14px; color: var(--ink-soft);
+                         font-family: var(--gal-sans); }
+.lugar-cobertura .aviso {
+  flex: 1 0 100%; margin-top: 4px; font-size: 13.5px; line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* ── as fontes ─────────────────────────────────────────────────────────── */
+.lugar-fontes { margin-top: 52px; padding-top: 24px;
+                border-top: 1px solid var(--hair); }
+.lugar-fontes h2 { font-size: 20px; }
+.lugar-fontes li { margin-bottom: 14px; font-size: 14px; line-height: 1.55;
+                   color: var(--ink-soft); }
+.lugar-fontes a { color: var(--accent-forte); }
+
+/* ── veciños de páxina ─────────────────────────────────────────────────── */
+.lugar-veciños { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.lugar-veciños a {
+  display: inline-flex; align-items: center; min-height: 38px;
+  padding: 8px 14px; border: 1px solid var(--hair); border-radius: 999px;
+  background: var(--panel); color: var(--ink); text-decoration: none;
+  font-size: 14.5px;
+}
+.lugar-veciños a:hover { border-color: var(--accent-forte);
+                         color: var(--accent-forte); }
+
+/* ── o índice dos 313 ──────────────────────────────────────────────────── */
+.lugar-indice { margin-top: 40px; }
+.lugar-indice h2 { margin-bottom: 14px; }
+.lugar-lista {
+  columns: 3 190px; column-gap: 26px; list-style: none; margin: 0; padding: 0;
+}
+.lugar-lista li { break-inside: avoid; margin-bottom: 3px; }
+.lugar-lista a {
+  display: block; padding: 7px 2px; min-height: 38px; font-size: 15px;
+  color: var(--ink); text-decoration: none; line-height: 1.6;
+}
+.lugar-lista a:hover { color: var(--accent-forte); }
+
+@media (max-width: 560px) {
+  .lugar { padding-inline: 18px; }
+  .lugar section { margin-top: 40px; }
+  .lugar-lista { columns: 2 140px; }
+}

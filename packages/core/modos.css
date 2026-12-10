@@ -1,0 +1,128 @@
+/* XERADO por `scripts/modos.py`. Non se edita a man.
+ *
+ * Os tres modos do handoff de deseño, medidos.
+ *
+ * O handoff dá as tres paletas e afirma que cumpren AA. Aquí
+ * compróbase parella a parella nos tres modos, que é onde falla:
+ * non na que un mira, senón en `--ink-soft` sobre `--panel2` no modo
+ * arquivo, que ninguén abre ata que a abre alguén.
+ */
+
+:root, [data-modo="claro"] {
+  --bg: #f5f8f8;
+  --panel: #ffffff;
+  --panel2: #f2f6f6;
+  --ink: #12161a;
+  --ink-soft: #5a656e;
+  --hair: #d3dbdc;
+  --map-land: #dbe3e3;
+  --map-sea: #e9f0f0;
+  --map-sea-deep: #d3e0e0;
+  --veil: #e7e9e8;
+  --glass: rgba(255,255,255,.72);
+  --edge: rgba(110,130,130,.3);
+  --toxo: #e0a92e;
+  --oxido: #8c3b22;
+  --scrim: rgba(18,22,26,.28);
+  --shadow: 0 1px 2px rgba(7,32,46,.07), 0 10px 28px rgba(7,32,46,.13);
+  --toxo-forte: #bc8d25;
+  --oxido-forte: #8c3b22;
+}
+
+[data-modo="escuro"] {
+  --bg: #0b0d0f;
+  --panel: #151a20;
+  --panel2: #212933;
+  --ink: #e6ebeb;
+  --ink-soft: #98a4ad;
+  --hair: #303a44;
+  --map-land: #1a2127;
+  --map-sea: #080f13;
+  --map-sea-deep: #04090c;
+  --veil: #151a1f;
+  --glass: rgba(21,26,32,.82);
+  --edge: rgba(255,255,255,.16);
+  --toxo: #e0a92e;
+  --oxido: #b35435;
+  --scrim: rgba(0,0,0,.55);
+  --shadow: 0 1px 3px rgba(0,0,0,.5), 0 14px 38px rgba(0,0,0,.6);
+  --toxo-forte: #e0a92e;
+  --oxido-forte: #ba6d5a;
+}
+
+[data-modo="arquivo"] {
+  --bg: #ece5d6;
+  --panel: #f4efe3;
+  --panel2: #e7dfcd;
+  --ink: #2a2317;
+  --ink-soft: #6a5d45;
+  --hair: #dacfb8;
+  --map-land: #e0d8c3;
+  --map-sea: #efe9db;
+  --map-sea-deep: #e0d4bb;
+  --veil: #e3dac6;
+  --glass: rgba(244,239,227,.72);
+  --edge: rgba(150,130,90,.32);
+  --toxo: #b8862a;
+  --oxido: #8c3b22;
+  --scrim: rgba(42,35,23,.3);
+  --shadow: 0 1px 2px rgba(60,45,20,.08), 0 10px 28px rgba(60,45,20,.16);
+  --toxo-forte: #b28128;
+  --oxido-forte: #8c3b22;
+}
+
+/* As cores das lentes. Non cambian co modo: son o dato, e o
+   dato non depende de se alguén prefire a pantalla escura. */
+:root {
+  --lente-terra: #6d8154;
+  --lente-destacados: #4a6b28;
+  --lente-historia: #124a63;
+  --lente-cultura: #c87030;
+  --lente-gastro: #2b7b96;
+  --lente-lendas: #7d4fa0;
+  --lente-xente: #507898;
+
+  /* A mesma cor coa luz axustada para levar texto. */
+  --lente-terra-forte: #677a50;
+  --lente-destacados-forte: #4a6b28;
+  --lente-historia-forte: #124a63;
+  --lente-cultura-forte: #ad6028;
+  --lente-gastro-forte: #2b7b96;
+  --lente-lendas-forte: #7d4fa0;
+  --lente-xente-forte: #507898;
+  --accent: #6d8154;
+  --accent-forte: var(--lente-terra-forte);
+}
+
+/* O cristal.
+ *
+ * O handoff repite esta declaración en trece sitios. Trece copias da
+ * mesma cousa é como acaban desviándose: unha queda en blur(14) e xa
+ * hai dous cristais distintos na mesma pantalla.
+ */
+.cristal {
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  box-shadow: var(--shadow);
+  border-radius: 14px;
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  backdrop-filter: blur(16px) saturate(1.35);
+}
+
+/* O dossier: máis fondo, porque ocupa media pantalla e o que hai
+   debaixo del non ten que competir. */
+.cristal-fondo {
+  background: var(--glass);
+  border-left: 1px solid var(--edge);
+  border-radius: 20px 0 0 20px;
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  backdrop-filter: blur(22px) saturate(1.3);
+}
+
+/* Sen `backdrop-filter` non hai cristal, hai unha caixa translúcida
+   sobre un mapa, e o texto lese enriba dun muíño. Onde non se
+   soporte, o panel faise opaco. */
+@supports not ((backdrop-filter: blur(1px)) or
+               (-webkit-backdrop-filter: blur(1px))) {
+  .cristal, .cristal-fondo { background: var(--panel); }
+}

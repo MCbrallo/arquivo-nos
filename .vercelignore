@@ -1,0 +1,28 @@
+# O que sobe a Vercel: a app enteira (apps/web co seu public/datos e
+# public/glyphs, que o .gitignore exclúe do repo pero o despregue precisa)
+# e packages/core, do que a app importa os papeis de cor.
+#
+# Este ficheiro existe porque, sen el, Vercel usa o .gitignore para decidir
+# que sobe, e o .gitignore exclúe os datos servidos a propósito: no repo
+# reconstrúense coa cadea, pero no despregue teñen que viaxar.
+
+# A cadea de datos e as súas colleitas: xigas que o navegador nunca pide.
+data
+db
+docs
+maquetas
+scripts
+docker-compose.yml
+*.zip
+*.log
+
+# O de sempre.
+node_modules
+.git
+.venv
+__pycache__
+apps/web/.next
+apps/web/capturas
+apps/web/server.log
+.env
+*.key

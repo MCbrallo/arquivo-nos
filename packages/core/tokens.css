@@ -1,0 +1,158 @@
+/* =============================================================================
+   Arquivo Nós — fichas de deseño
+   =============================================================================
+   A paleta non sae dun xerador de cores: sae de materiais galegos concretos.
+   Cada valor ten unha procedencia declarada, igual que os datos.
+
+   Regra de uso: as cores saturadas (toxo, óxido) NON son decoración. Reservan
+   se para alertas, selección, categorías, comparacións e acontecementos (§20).
+   Se aparecen nun fondo ou nun bordo, é un erro.
+   ========================================================================== */
+
+:root {
+  /* --- Granito: a rocha da que está feita media Galicia ---------------- */
+  --gal-granito-950: #0b0d0f;   /* fondo do modo escuro */
+  --gal-granito-900: #12161a;
+  --gal-granito-800: #1c2228;
+  --gal-granito-700: #2a323a;
+  --gal-granito-500: #4d5761;
+  --gal-granito-300: #8b959e;
+
+  /* --- Océano Atlántico: profundidade, non "azul corporativo" --------- */
+  --gal-oceano-900: #07202e;
+  --gal-oceano-700: #0d3a4e;
+  --gal-oceano-600: #124a63;
+  --gal-oceano-400: #2b7b96;
+
+  /* --- Néboa: o gris que non é neutro, tira a azul e a verde ---------- */
+  --gal-neboa-400: #9aa6a8;
+  --gal-neboa-200: #c9d2d3;
+  --gal-neboa-100: #e2e8e8;
+
+  /* --- Vexetación húmida --------------------------------------------- */
+  --gal-musgo-600: #4a5d3a;
+  --gal-musgo-400: #6d8154;
+  --gal-bosque-900: #1b2a1c;
+
+  /* --- Acentos. USO RESTRINXIDO. ------------------------------------- */
+  --gal-toxo-500: #e0a92e;      /* flor do toxo: destaque, selección */
+  --gal-oxido-600: #8c3b22;     /* óxido: alerta, risco, perda */
+  --gal-oxido-400: #b35435;
+
+  /* --- Papel e escuma ------------------------------------------------ */
+  --gal-escuma-50: #f5f8f8;     /* fondo do modo claro */
+  --gal-arquivo-100: #ece5d6;   /* modo arquivo: papel de hemeroteca */
+  --gal-arquivo-200: #dcd2bd;
+
+  /* --- Semántica de evidencia (§3.2) ---------------------------------
+     Cada clase de coñecemento ten a súa cor E o seu patrón. Nunca só cor:
+     §23 esixe que a distinción sobreviva sen visión cromática.            */
+  --gal-ev-oficial: var(--gal-oceano-600);        /* liña continua        */
+  --gal-ev-documental: var(--gal-granito-500);    /* liña continua fina   */
+  --gal-ev-satelital: var(--gal-musgo-400);       /* liña de puntos       */
+  --gal-ev-academica: var(--gal-oceano-400);      /* liña continua        */
+  --gal-ev-oral: var(--gal-toxo-500);             /* liña de guións       */
+  --gal-ev-lenda: var(--gal-oxido-400);           /* liña de guións longa */
+  --gal-ev-inferencia: var(--gal-granito-300);    /* liña de puntos fina  */
+  --gal-ev-disputada: var(--gal-oxido-600);       /* dobre liña           */
+
+  /* --- Tipografía: catro voces, e unha delas mide -----------------------
+     Todas autoaloxables: sen CDN externa, o que importa para o rendemento
+     (§24) e para non filtrar a quen mira o mapa (§25).
+
+     Estes nomes declaraban «Source Serif 4» e «Inter» e ningunha das dúas
+     se cargou nunca: todo o que se viu ata hoxe era Georgia e system-ui.
+     Agora cárganse de verdade en `app/layout.tsx`.
+
+     A VOZ DA CASA son tres tipos superpostos. Só ten minúsculas, así que
+     todo o que se escriba nela vai en minúscula, e a porta `glifos.py`
+     comproba que ningunha frase leve un signo que non exista.
+
+     A VOZ DE LECTURA e o EIXO DE CERTEZA son a mesma letra en tres graos
+     de degradación. O grao non decora: di canto sabemos.                  */
+  --gal-casa-1: var(--tipo-casa-1), monospace;
+  --gal-casa-2: var(--tipo-casa-2), monospace;
+  --gal-casa-3: var(--tipo-casa-3), monospace;
+
+  --gal-serif: "Redaction", Georgia, "Times New Roman", serif;
+  --gal-serif-35: "Redaction 35", var(--gal-serif);
+  --gal-serif-70: "Redaction 70", var(--gal-serif);
+
+  --gal-sans: var(--tipo-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gal-mono: var(--tipo-mono), ui-monospace, monospace;
+
+  /* O eixo de certeza, por nome do que significa e non do grao. Quen
+     escriba unha superficie nova non ten que saber que é «Redaction 70»:
+     ten que saber que aquilo xa non está.                                */
+  --gal-certo: var(--gal-serif);      /* comprobado contra a fonte viva   */
+  --gal-retirado: var(--gal-serif-35);/* reconto que non se puido sosterse*/
+  --gal-perdido: var(--gal-serif-70); /* o que xa non está                */
+
+  /* Cifras de ancho fixo: unha táboa de poboación non pode bailar. */
+  --gal-cifras: "tnum" 1, "lnum" 1;
+
+  /* --- Ritmo ---------------------------------------------------------- */
+  --gal-esp-1: 0.25rem;
+  --gal-esp-2: 0.5rem;
+  --gal-esp-3: 0.75rem;
+  --gal-esp-4: 1rem;
+  --gal-esp-6: 1.5rem;
+  --gal-esp-8: 2rem;
+  --gal-esp-12: 3rem;
+
+  --gal-radio: 2px;    /* case recto: isto é cartografía, non unha app de móbil */
+
+  /* --- Movemento ------------------------------------------------------
+     Transicións longas para o tempo (viaxar a 1956 non é un clic calquera)
+     e curtas para a interface.                                            */
+  --gal-mov-ui: 140ms cubic-bezier(0.2, 0, 0.2, 1);
+  --gal-mov-tempo: 900ms cubic-bezier(0.4, 0, 0.2, 1);
+  --gal-mov-bruma: 22s linear;
+}
+
+/* --- Modos ---------------------------------------------------------- */
+
+:root,
+[data-modo="claro"] {
+  --gal-fondo: var(--gal-escuma-50);
+  --gal-fondo-panel: #ffffff;
+  --gal-texto: var(--gal-granito-900);
+  --gal-texto-suave: var(--gal-granito-500);
+  --gal-bordo: var(--gal-neboa-200);
+}
+
+[data-modo="escuro"] {
+  --gal-fondo: var(--gal-granito-950);
+  --gal-fondo-panel: var(--gal-granito-900);
+  --gal-texto: var(--gal-neboa-100);
+  --gal-texto-suave: var(--gal-neboa-400);
+  --gal-bordo: var(--gal-granito-700);
+}
+
+[data-modo="arquivo"] {
+  --gal-fondo: var(--gal-arquivo-100);
+  --gal-fondo-panel: #f4efe3;
+  --gal-texto: #2a2317;
+  --gal-texto-suave: #6b5f47;
+  --gal-bordo: var(--gal-arquivo-200);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-modo]) {
+    --gal-fondo: var(--gal-granito-950);
+    --gal-fondo-panel: var(--gal-granito-900);
+    --gal-texto: var(--gal-neboa-100);
+    --gal-texto-suave: var(--gal-neboa-400);
+    --gal-bordo: var(--gal-granito-700);
+  }
+}
+
+/* §20 e §23: o movemento é ambiental, nunca portador de información.
+   Se se apaga, non se perde nada. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --gal-mov-ui: 1ms;
+    --gal-mov-tempo: 1ms;
+    --gal-mov-bruma: 1ms;
+  }
+}

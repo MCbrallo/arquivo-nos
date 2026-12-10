@@ -1,0 +1,1985 @@
+# =============================================================================
+# Arquivo Nós — REXISTRO MESTRE DE FONTES
+# =============================================================================
+# Este ficheiro é a única fonte de verdade sobre a procedencia dos datos.
+# É lexible por máquina: `arquivo-nos fontes verificar` compróbao contra a rede.
+#
+# REGRA NON NEGOCIABLE: ningún conector pode ingerir datos dunha fonte que non
+# estea rexistrada aquí con `licenza.verificada: true`.
+#
+# Estados posibles de `estado`:
+#   verificada    — probada tecnicamente E revisada legalmente (2026-07-28)
+#   bloqueada     — require credencial, rexistro ou permiso que aínda non temos
+#   pendente      — identificada pero sen verificación técnica completa
+#   rexeitada     — a licenza ou os termos impiden o uso (con motivo)
+#
+# `verificacion.probada_o`: data da última comprobación real contra a rede.
+# NON edites este campo á man; escríbeo o verificador.
+# =============================================================================
+
+meta:
+  version: 2
+  actualizado: "2026-07-30"
+
+  # -------------------------------------------------------------------------
+  # USO COMERCIAL: NON. Decisión do proxecto.
+  # -------------------------------------------------------------------------
+  # Isto non é unha nota: é a regra que decide que fontes poden entrar.
+  # Mentres estivo sen responder rexeitáronse por defecto todas as licenzas
+  # «non comercial», e iso deixaba fóra cinco fontes de golpe: o arquivo oral
+  # do Museo do Pobo, a base de vítimas de Nomes e Voces, 298.507 rexistros de
+  # Europeana, a capa de espazos protexidos da Xunta e Open-Meteo.
+  #
+  # Ao ser NON comercial, as licenzas NC son admisibles. **Pero non de balde:**
+  #
+  #   1. O conxunto resultante queda ATADO a NC. Se algún día o proxecto
+  #      quixese ter uso comercial, habería que retirar estas fontes, non
+  #      renegociar nada.
+  #   2. As que levan «compartir igual» (CC BY-NC-SA, como Nomes e Voces)
+  #      contaxian a obriga a todo o derivado que as inclúa.
+  #   3. As que levan «sen obras derivadas» (CC BY-NC-ND, como boa parte de
+  #      Europeana) seguen SEN poder transformarse: eses pódense citar e
+  #      ligar, non reproducir nin recortar.
+  #
+  # A porta legal segue a mandar: `fonte_utilizable()` só deixa pasar o que
+  # teña `licenza.verificada: true`, e agora tamén `comercial: false` é un
+  # valor admisible en lugar dun veto.
+  uso_comercial: false
+  nota: >
+    As comprobacións de 2026-07-28 fixéronse con peticións HTTP reais desde
+    España. Non se inventou ningún resultado.
+
+# -----------------------------------------------------------------------------
+# GALICIA
+# -----------------------------------------------------------------------------
+fontes:
+
+  - id: ideg-limites-administrativos
+    nome: "Límites administrativos de Galicia"
+    autoridade: "Xunta de Galicia, Instituto de Estudos do Territorio (IDEG)"
+    tipo: arcgis-rest
+    tema: [territorio, limites, place-registry]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://ideg.xunta.gal/servizos/rest/services/LimitesAdministrativos/LimitesAdministrativos/MapServer"
+    catalogo: "https://abertos.xunta.gal/catalogo/territorio-vivienda-transporte/-/dataset/0343/limites-administrativos-galicia"
+    capas:
+      # OLLO: as capas 0,3,8,11,17 son capas de GRUPO e non admiten /query.
+      # As capas consultables son as xeneralizacións por escala. Usamos sempre
+      # a de maior detalle (a de maxScale 0).
+      comunidade:   { id: 1,  entidades: 1 }
+      provincias:   { id: 4,  entidades: 4 }
+      comarcas:     { id: 9,  entidades: 53 }
+      concellos:    { id: 12, entidades: 313, detalle: maximo }
+      parroquias:   { id: 18, entidades: 3785, detalle: maximo }
+    campos_clave:
+      concellos: [NATCODE, INSPIREID, NAMEUNIT, CODPROV, CODCONC, PROVINCIA, NOMECAPITA, CODNUT3]
+      parroquias: [CODCONC, CONCELLO, CODPARRO, PARROQUIA, CODIGOINE, NOMEMAY]
+    srs_nativo: "EPSG:25829"   # ETRS89 / UTM 29N
+    srs_saida: "EPSG:4326"
+    paxinacion:
+      max_record_count: 1000
+      metodo: resultOffset      # parroquias requiren 4 páxinas
+    licenza:
+      id: CC-BY-SA-4.0
+      verificada: true
+      url_termos: "https://abertos.xunta.gal/condicions-de-uso-menu"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: true     # ⚠ CONTAXIOSO — ver ADR-0004
+      atribucion_obrigatoria: "Fonte dos datos: Xunta de Galicia"
+      obrigas_extra:
+        - "Citar a fonte e mencionar a data da última actualización."
+        - "Non alterar o contido nin desvirtuar o sentido da información."
+        - "Conservar os metadatos de actualización e condicións de reutilización."
+        - "Prohibido usar logotipos, marcas ou símbolos da administración."
+    verificacion:
+      probada_o: "2026-07-28"
+      resultado: ok
+      nota: >
+        Descrición do servizo confirma actualización cos límites do IGN de
+        02/2026 e a fusión Cerdedo-Cotobade (Decreto 134/2016). Extracción real
+        de Santiago de Compostela (NATCODE 34121515078) validada como GeoJSON
+        en EPSG:4326.
+
+  - id: miteco-presas
+    nome: "Inventario de Presas e Encoros de España (SNCZI)"
+    autoridade: "Ministerio para la Transición Ecológica y el Reto Demográfico"
+    tipo: descarga-shp
+    tema: [auga, infraestruturas, riscos, territorio]
+    estado: verificada
+    prioridade: 3
+    endpoint: "https://www.miteco.gob.es/es/cartografia-y-sig/ide/descargas/egis_presa_geoetrs89_tcm30-175857.zip"
+    cobertura_galicia: 117
+    aviso_tecnico: >
+      O DBF vén en latin-1: pyshp con encoding utf-8 peta en "Explotación".
+      Comprobouse decodificando, non supoñendo (REMUIÑO, PEÑAMIL e CACHAMUIÑA
+      saen ben). A ruta que a propia web de MITECO enlaza dá 400; a
+      que funciona é esta, directa.
+      **NON hai ningún campo de data**: comprobáronse os 23 campos un a un.
+      A altura (ALT_CIMIEN) e a capacidade (NMN_CAPAC) si están.
+    licenza:
+      id: reutilizacion-con-atribucion
+      verificada: true
+      url_termos: "https://www.miteco.gob.es/es/cartografia-y-sig/ide/descargas/agua/inventario-presas-embalses.html"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: false
+      atribucion_obrigatoria: "© Ministerio para la Transición Ecológica y el Reto Demográfico"
+      nota_verificacion: >
+        Texto literal: "Esta información se puede usar de modo libre y gratuito
+        siempre que se mencione al Ministerio para la Transición Ecológica y el
+        Reto Demográfico como autor y propietario de la información".
+    verificacion:
+      probada_o: "2026-07-29"
+      resultado: ok
+      nota: >
+        348.611 bytes, 3.208 presas en España e 117 en Galicia (Ourense 55,
+        A Coruña 28, Lugo 21, Pontevedra 13). Descargado a bronce; NON se
+        publica no navegador porque sen o ano de posta en servizo é un
+        polígono azul que o mapa base xa debuxa.
+
+  - id: miteco-rn2000
+    nome: "Rede Natura 2000 (ZEC e ZEPA)"
+    autoridade: "Ministerio para la Transición Ecológica y el Reto Demográfico, Banco de Datos da Natureza"
+    tipo: descarga-kmz
+    tema: [natureza, territorio, lei]
+    estado: verificada
+    prioridade: 2
+    endpoint: "https://www.miteco.gob.es/content/dam/miteco/es/biodiversidad/servicios/banco-datos-naturaleza/3-rn2000/RN2000_Dic2025.kmz"
+    aviso_tecnico: >
+      A aplicación de descargas que a propia web de MITECO enlaza
+      (gis.miteco.gob.es/descargas/app/DescargaFichero) devolve HTTP 400 en
+      TODOS os ficheiros, comprobado desde dúas redes distintas. A
+      ruta que funciona é a directa a /content/dam/. Úsase o KMZ (19 MB, KML
+      sempre en lon/lat WGS84) e non o SHP (132 MB en coordenadas
+      proxectadas) porque nesta máquina non hai pyproj para reproxectar.
+      O GML INSPIRE do Banco de Datos da Natureza dá 404.
+    licenza:
+      id: reutilizacion-con-atribucion
+      verificada: true
+      url_termos: "https://www.miteco.gob.es/es/cartografia-y-sig/ide/descargas/biodiversidad/rn2000.html"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: false
+      atribucion_obrigatoria: "© Ministerio para la Transición Ecológica y el Reto Demográfico"
+      nota_verificacion: >
+        Texto literal da páxina de descargas: "Esta información se puede usar
+        de modo libre y gratuito siempre que se mencione al Ministerio para la
+        Transición Ecológica y el Reto Demográfico como autor y propietario de
+        la información de la siguiente manera: Fuente: «© Ministerio para la
+        Transición Ecológica y el Reto Demográfico»."
+        NON se usa a capa equivalente da Xunta (LugaresProtexidos/
+        EspazosNaturais) aínda que sexa máis lixeira: declara CC BY-NC-SA 3.0,
+        e o NC contaminaría o resto do proxecto.
+    verificacion:
+      probada_o: "2026-07-29"
+      resultado: ok
+      nota: >
+        KMZ de 19.361.942 bytes, 1.865 placemarks nacionais. Ámbito nacional,
+        escala 1:50.000, actualización 31/12/2025.
+
+  - id: zenodo
+    nome: "Zenodo, repositorio aberto de investigación (CERN)"
+    autoridade: "CERN / OpenAIRE"
+    tipo: api-rest
+    tema: [ciencia, historia, natureza, arqueoloxia]
+    estado: verificada
+    retirada:
+      data: 2026-08-04
+      # A fonte é boa e a licenza está verificada. O que non se sostén é o
+      # método: cruzar en local o nome do concello contra o texto de 3.278
+      # rexistros. O 84 % do que saía non nomeaba nin Galicia nin o concello,
+      # e o que quedaba tiña dentro «Manuel Quiroga» (violinista), «control
+      # de toques» (esgrima) e unha praia de Cabanas que está no Algarve.
+      # Non se pode publicar por non poder distinguilo. Ver ADR-0126.
+      razon: >
+        Retirada da web o 2026-08-04. O cruzamento por nome non distingue o
+        concello do apelido, da palabra corrente nin do homónimo de fóra. O
+        bronce consérvase. Para revivilo fai falta un índice bibliográfico
+        con lugar normalizado, non busca de texto libre.
+    prioridade: 3
+    endpoint: "https://zenodo.org/api/records"
+    cobertura_galicia: "6.248 rexistros mencionan Galicia; 3.278 co acoutado usado"
+    aviso_tecnico: >
+      Sen clave. Non se fan 313 consultas (unha por concello): faise unha
+      colleita acoutada e crúzase en local, que castiga menos o servizo e
+      permite aplicar o filtro de nomes ambiguos. O `robots.txt` de zenodo.org
+      non veta o raspado.
+    licenza:
+      id: referencia-bibliografica
+      verificada: true
+      url_termos: "https://about.zenodo.org/terms/"
+      comercial: true
+      transformacion: true
+      redistribucion: false
+      atribucion_obrigatoria: "Zenodo · cada peza coa súa licenza e o seu DOI"
+      nota_verificacion: >
+        As pezas de Zenodo teñen licenzas mixtas (vistas CC0, CC BY 4.0,
+        CC BY-NC-SA 2.0 e "notspecified"), polo que o CONXUNTO non se pode
+        redistribuír. Aquí non se redistribúe nada: publícase unha referencia
+        bibliográfica (título, DOI, ano, tipo e a licenza que a peza declara)
+        e ligazón ao DOI. Citar unha obra e ligar ao seu identificador non
+        depende da licenza da obra.
+    verificacion:
+      probada_o: "2026-07-29"
+      resultado: ok
+      nota: >
+        6.248 rexistros para "Galicia"; 479 coa frase exacta "Galicia, Spain".
+        Mostra de 20: 12 CC BY 4.0, 4 CC0, 2 CC BY-NC-SA, 2 sen declarar.
+
+  - id: europeana
+    nome: "Europeana, fondos galegos (Galiciana, Arquivo Dixital, Prensa Histórica)"
+    autoridade: "Europeana Foundation, agregando ás institucións que custodian cada peza"
+    tipo: api-rest
+    tema: [historia, memoria, cultura, documentos, hemeroteca, arquivo]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://api.europeana.eu/record/v2/search.json"
+    cobertura_galicia: 570387
+    aviso_tecnico: >
+      CLAVE OBRIGATORIA na variable de contorno `EUROPEANA_KEY`. NUNCA no
+      repositorio. A clave persoal permite 100.000 peticións por hora
+      (cabeceira `ratelimit-policy: "personal";q=100000;w=3600`), de sobra
+      para as 313 consultas que fai isto.
+      Búscase con `title:"Nome"` acotado aos tres fondos galegos: a busca en
+      texto libre trae moito ruído (Allariz: 320 fronte a 169).
+      Europeana pide primeiro unha clave PERSOAL e só concede a de proxecto
+      cando ve uso rexistrado nela.
+    licenza:
+      id: mixta-por-peza
+      verificada: true
+      url_termos: "https://www.europeana.eu/en/rights"
+      comercial: false
+      transformacion: false
+      redistribucion: false
+      atribucion_obrigatoria: "Europeana · cada peza coa institución que a custodia"
+      nota_verificacion: >
+        Os METADATOS de Europeana son CC0 e por iso se poden indexar e citar.
+        As PEZAS teñen dereitos mixtos, medidos sobre o fondo de Galiciana:
+        257.197 en dominio público, 298.507 en CC BY-NC-ND e 14.683 en
+        dereitos. O ND prohibe transformar aínda sendo o proxecto non
+        comercial: eses pódense citar e ligar, nunca reproducir nin recortar.
+        Por iso `transformacion: false` e `redistribucion: false`: aquí só se
+        publica a referencia, e cada peza leva escrito o que se pode facer
+        con ela.
+    verificacion:
+      probada_o: "2026-07-30"
+      resultado: ok
+      nota: >
+        570.387 rexistros de Galiciana (336.061 da biblioteca e 234.326 do
+        Arquivo Dixital, que NON pasa por Hispana) máis 46.145 da Prensa
+        Histórica. Probas por concello: Ribadeo 991, Betanzos 2.156,
+        Fisterra 286, Allariz 169.
+
+  - id: crmh-arquivo-represion
+    nome: "Arquivo da Represión"
+    autoridade: "Comisión pola Recuperación da Memoria Histórica da Coruña"
+    tipo: wordpress-rest
+    tema: [memoria, represion, guerra_civil, franquismo]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://represion.memoriadacoruna.gal/wp-json/wp/v2/persoa"
+    cobertura_galicia: 19041
+    aviso_tecnico: >
+      A API REST expón o tipo `persoa` pero NON trae ningún campo de lugar, e a
+      súa busca só mira o título: «Betanzos» devolve 4 fichas, que son
+      apelidos. A única taxonomía é `rol`. O concello vive unicamente no HTML
+      da ficha, así que hai que percorrelas unha a unha a un segundo: unhas
+      cinco horas e media. A orde é reanudable e garda cada 50.
+      O lugar ten a forma «Parroquia, Concello (Provincia)».
+    aviso_privacidade: >
+      NON se publica ningún nome. Hai vítimas de asasinato e tamén os seus
+      represores, con biografías que nomean a terceiros. Sae o reconto por
+      concello e a ligazón ao arquivo. A diferenza con APOI é deliberada: alí
+      o informante nomeábase porque é atribución de quen transmitiu unha
+      cantiga, e isto é outra cousa.
+    aviso_solapamento: >
+      O propio proxecto declara que parte da base de Nomes e Voces (USC). Hai
+      solapamento e os totais das dúas fontes NON se suman. O que engade e
+      ningunha outra fonte ten é a clasificación por rol: 636 represores e
+      569 guerrilleiros identificados.
+    licenza:
+      id: "propia-educativa-nc"
+      verificada: true
+      url: "https://represion.memoriadacoruna.gal/aviso-legal/"
+      atribucion: "CRMH da Coruña · represion.memoriadacoruna.gal"
+      comercial: false
+      transformacion: true
+      redistribucion: true
+      nota: >
+        O aviso legal declárao literal: «Permítese a reprodución total ou
+        parcial dos contidos con fins educativos, divulgativos e de
+        investigación, sempre que se cite de maneira expresa», e prohibe
+        expresamente o uso comercial. Con `meta.uso_comercial: false` entra
+        limpo. É das poucas fontes non oficiais que declara os termos con
+        claridade, así que non fai falla pedir permiso a ninguén.
+    verificacion:
+      probada_o: "2026-07-30"
+      resultado: ok
+      nota: >
+        19.041 fichas no índice REST (`x-wp-total`), repartidas en 18.238
+        vítimas da represión, 636 represores, 569 guerrilleiros e 134 sen
+        participación directa. Probouse antes a vía barata e non existe: a
+        busca REST só mira o título («Betanzos» devolve 4, que son apelidos)
+        e a única taxonomía é `rol`. O lugar sae limpo do HTML: nas seis
+        fichas de proba, seis casaron con concello.
+
+  - id: dop-ixp-manual
+    nome: "Denominacións de orixe e indicacións xeográficas de Galicia"
+    autoridade: "MAPA / Xunta de Galicia / BOE (pregos oficiais), transcrito a man"
+    tipo: transcricion-manual
+    tema: [gastronomia, denominacions-orixe, agro]
+    estado: verificada
+    prioridade: 1
+    endpoint: "data/manual/dop-ixp-concellos.csv"
+    cobertura_galicia: 36
+    aviso_tecnico: >
+      Dous ficheiros transcritos a man o 30/07/2026 dos pregos oficiais (PDF
+      do MAPA, DOG e BOE): 36 denominacións a nivel concello e 422 filas que
+      baixan a parroquia as 9 que se delimitan así. Cada lista leuse dúas
+      veces de forma independente con resultado idéntico. Os nomes van TAL
+      COMO OS IMPRIME A FONTE, que non sempre coincide co Nomenclátor
+      («A Garda», «Sarandóns», «Pinol»): as equivalencias aplícaas o script de carga,
+      que informa do que non casa en vez de forzalo.
+    licenza:
+      id: reutilizacion-info-publica
+      verificada: true
+      url: "https://www.mapa.gob.es/es/alimentacion/temas/calidad-diferenciada/dop-igp/"
+      atribucion: "Pregos oficiais MAPA/DOG/BOE · cada fila leva a súa URL"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      nota: >
+        As delimitacións son feitos publicados en documentos oficiais
+        (reutilización do sector público, Lei 37/2007), a mesma base da
+        Gazeta e do DOG. A transcrición fíxose a man.
+    verificacion:
+      probada_o: "2026-07-30"
+      resultado: ok
+      nota: >
+        a gastronomía era o único dominio sen
+        ningunha fonte. As 9 denominacións parroquiais quedaron completas.
+
+  - id: encoros-aldeas-manual
+    nome: "Encoros e aldeas asolagadas"
+    autoridade: "Recompilación propia de prensa e fontes locais, transcrito a man"
+    tipo: transcricion-manual
+    tema: [auga, memoria, territorio-perdido]
+    estado: verificada
+    prioridade: 2
+    endpoint: "data/manual/encoros-aldeas-asolagadas.csv"
+    cobertura_galicia: 18
+    aviso_fiabilidade: >
+      Isto NON é unha fonte oficial: o ano de posta en servizo dos encoros
+      non é público e recompilouse de prensa e webs locais, cada
+      fila coas súas fontes. Onde as fontes discrepan, a discrepancia
+      consérvase e amósase («Os Peares: 1955, aínda que galiciamaxica di
+      1947-1952»). Os feitos —datas, nomes de aldeas— non teñen dereitos de
+      autor; a expresión de cada web non se copia.
+    licenza:
+      id: "feitos-recompilados"
+      verificada: true
+      atribucion: "recompilación propia · fontes citadas fila a fila"
+      comercial: false
+      transformacion: true
+      redistribucion: true
+      nota: >
+        Feitos recompilados citando a fonte de cada un. Sen uso comercial
+        (meta.uso_comercial: false) e coa fiabilidade declarada na ficha.
+    verificacion:
+      probada_o: "2026-07-30"
+      resultado: ok
+      nota: >
+        na medida do posible: 18 encoros con ano, concellos
+        afectados e 38 aldeas asolagadas con nome. Convirte unha capa de
+        polígonos azuis na historia de que quedou baixo a auga e cando.
+
+  - id: alga-ilg
+    nome: "Atlas Lingüístico Galego (ALGa)"
+    autoridade: "Instituto da Lingua Galega · Universidade de Santiago de Compostela"
+    tipo: consulta-web
+    tema: [lingua, dialectoloxia, cultura]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://ilg.usc.es/indices/"
+    cobertura_galicia: 167
+    aviso_tecnico: >
+      167 puntos de enquisa percorridos entre 1974 e 1977, cuestionario de
+      2.711 preguntas e preto de medio millón de rexistros. Os índices son
+      consultables e descargables en Excel. O robots.txt só veta as tripas
+      de Drupal: /indices/ está permitido.
+      Cada punto ten as súas formas, así que escoller unha palabra e ver
+      onde se di é literalmente un mapa das tres Galicias.
+    licenza:
+      id: "sen-licenza-declarada"
+      verificada: false
+      url: "https://ilg.usc.gal/gl/proxectos/atlas-linguistico-galego-alga"
+      atribucion: "Atlas Lingüístico Galego · Instituto da Lingua Galega (USC)"
+      comercial: false
+      transformacion: true
+      redistribucion: true
+      nota: >
+        Non hai licenza declarada nin permiso expreso. O dato publícase
+        citando a fonte en cada peza e ligando aos índices, e retírase se o
+        ILG o pide.
+      excepcion:
+        desde: "2026-08-10"
+        razon: >-
+          mantense publicado coa cita mentres se pide
+          permiso, e retírase o mesmo día se o ILG o pide
+    verificacion:
+      probada_o: "2026-07-31"
+      resultado: ok
+
+  - id: ccg-escolas-emigracion
+    nome: "As Escolas da Emigración"
+    autoridade: "Consello da Cultura Galega, Arquivo da Emigración Galega"
+    tipo: catalogo-web
+    tema: [emigracion, educacion, historia, patrimonio]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://consellodacultura.gal/"
+    licenza:
+      id: sen-licenza-declarada
+      nome: "Sen licenza declarada"
+      comercial: false
+      # O campo leva a CADEA que hai que publicar, non un si ou un non: é o
+      # que a interface amosa literal. Escribino como booleano e a porta
+      # rebentou ao buscarlle ocos sen encher, que é exactamente para o que
+      # está.
+      atribucion_obrigatoria: >-
+        As Escolas da Emigración · Consello da Cultura Galega
+      verificada: false
+      nota: >
+        Non hai licenza declarada nin permiso expreso. As escolas publícanse
+        citando o Consello e ligando á súa ficha en cada unha, e retíranse
+        se o Consello o pide.
+      excepcion:
+        desde: "2026-08-10"
+        razon: >-
+          mantense publicado coa cita mentres se pide
+          permiso, e retírase o mesmo día se o Consello o pide
+      nota_uso_comercial: >
+        Este sitio non ten ingresos de ningún tipo. Se algún día os tivese,
+        esta fonte ten que saír ANTES de que iso ocorra, porque se está a
+        usar sen licenza declarada.
+    aviso_tecnico: >
+      Non hai API nin volcado. O catálogo consúltase na web do Consello e a
+      recollida farase respectando o seu robots.txt e cun segundo entre
+      peticións, ou por exportación se prefiren dárnola.
+    verificacion:
+      probada_o: "2026-12-10"
+      resultado: ok
+      nota: >
+        A web do Consello responde e enlaza o mapa das escolas
+        (mapas.consellodacultura.gal/escolas).
+    pendente: >
+      Pedir permiso expreso ao Consello da Cultura Galega.
+
+  - id: apoi-museo-do-pobo
+    nome: "APOI, Arquivo do Patrimonio Oral da Identidade"
+    autoridade: "Museo do Pobo Galego"
+    tipo: repositorio-eprints
+    tema: [tradicion_oral, memoria-oral, cultura, lendas, mitoloxia]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://apoi.museodopobo.gal/id/repository"
+    cobertura_galicia: 2163
+    aviso_tecnico: >
+      O repositorio TEN OAI-PMH e funciona (`/cgi/oai2`), pero `/cgi/` está
+      vetado no seu `robots.txt` e non se usa. A vía é `/id/repository`, un
+      volcado RDF cos 2.163 identificadores nunha soa petición, que está fóra
+      do que o robots prohibe. O RDF de cada ficha NON trae o concello —o
+      administrador non configurou o mapeo completo— así que hai que ler o
+      HTML da ficha, cun segundo entre peticións.
+      O concello é o primeiro tramo de «Lugar de compilación», que ten a forma
+      «Concello - Parroquia - Lugar».
+    aviso_privacidade: >
+      Os informantes van co seu nome. É atribución, non exposición: son quen
+      transmitiu a peza e así o presenta o propio arquivo. A diferenza con
+      Nomes e Voces —onde NON se publican nomes— é deliberada: alí son
+      vítimas de asasinato, aquí son autores dunha transmisión.
+      Non se descarga ningún audio nin transcrición: metadatos e ligazón.
+    licenza:
+      id: CC-BY-NC-4.0
+      verificada: true
+      url_termos: "https://apoi.museodopobo.gal/"
+      comercial: false
+      transformacion: true
+      redistribucion: true
+      compartir_igual: false
+      atribucion_obrigatoria: "APOI · Museo do Pobo Galego"
+      nota_verificacion: >
+        As fichas declaran «Creative Commons Atribución-No Comercial».
+        ADMISIBLE porque o proxecto declarou uso NON comercial
+        (`meta.uso_comercial: false`). Enviouse igualmente unha petición ao
+        museo pedindo o volcado por OAI e a fórmula exacta de cita.
+    verificacion:
+      probada_o: "2026-07-30"
+      resultado: ok
+      nota: >
+        Volcado RDF de 176.437 bytes con 2.163 identificadores. A vista por
+        localización declara 2.099 rexistros: A Coruña 953, Lugo 445,
+        Ourense 378, Pontevedra 315 e 8 de Galicia exterior.
+
+  - id: nomes-e-voces
+    nome: "Nomes e Voces, vítimas da represión franquista en Galicia"
+    autoridade: "Proxecto interuniversitario HISTAGRA (USC), UDC e UVigo"
+    tipo: descarga-csv
+    tema: [historia, memoria, persoas, sucesos]
+    estado: verificada
+    prioridade: 1
+    endpoint: "http://vitimas.nomesevoces.net/media/base-datos.csv"
+    cobertura_galicia: 14952
+    aviso_tecnico: >
+      CSV de 3,9 MB en **iso-8859-1** (compróbase decodificando, non se supón).
+      Só HTTP: o host non serve HTTPS de forma fiable. Columnas clave:
+      «Natural Concello» (nacemento) e «Veciño Concello» (residencia), que NON
+      son o mesmo e non se deben mesturar. O robots.txt do sitio é
+      `User-agent: * / Disallow:` — baleiro, permite todo.
+    aviso_privacidade: >
+      ⚠ O ficheiro trae NOME e APELIDOS de 14.952 persoas asasinadas. §25
+      aplícase aquí máis que en ningunha outra capa: **non se publica ningún
+      nome**. Publícanse recontos por concello e a ligazón ao buscador da
+      fonte, que é onde están contextualizados e onde os investigadores poden
+      corrixilos. Un reconto conta o feito sen expoñer á persoa.
+    licenza:
+      id: CC-BY-NC-SA-4.0
+      verificada: true
+      url_termos: "http://vitimas.nomesevoces.net/gl/axuda/licenzas/"
+      comercial: false
+      transformacion: true
+      redistribucion: true
+      compartir_igual: true
+      atribucion_obrigatoria: "Nomes e Voces · nomesevoces.net"
+      nota_verificacion: >
+        Texto literal na páxina de licenzas: «Esta obra está baixo unha licenza
+        Recoñecemento-Non comercial-Compartir baixo a mesma licenza».
+        ADMISIBLE porque o proxecto declarou uso NON comercial
+        (`meta.uso_comercial: false`). Contaxia esa condición: se algún día
+        Arquivo Nós tivese uso comercial, esta fonte habería que retirala.
+    verificacion:
+      probada_o: "2026-07-30"
+      resultado: ok
+      nota: >
+        3.927.287 bytes, 14.952 filas, 16 columnas. Descarga directa sen clave.
+
+  - id: noaa-ghcn
+    nome: "GHCN-Daily, arquivo climático diario da NOAA"
+    autoridade: "NOAA National Centers for Environmental Information (EE. UU.)"
+    tipo: api-rest
+    tema: [meteoroloxia, historia, estatistica-historica, riscos]
+    estado: verificada
+    prioridade: 2
+    endpoint: "https://www.ncei.noaa.gov/access/services/data/v1"
+    cobertura_galicia: "6 estacións; a da Coruña con temperatura e precipitación diaria desde 1930"
+    aviso_tecnico: >
+      Sen clave e sen límite declarado, pero as respostas moi longas córtanse:
+      pídese por tramos de 15 anos. O parámetro `units=metric` non se respecta
+      sempre nas series vellas, así que hai que comprobar o rango do valor
+      (unha TMAX de 970 son 97,0 décimas de grao) en vez de fiarse.
+      As estacións localízanse en `ghcnd-stations.txt` (11 MB) e o alcance de
+      cada serie en `ghcnd-inventory.txt`.
+    aviso_privacidade: >
+      Ningún. Son medidas atmosféricas nunha estación oficial.
+    licenza:
+      id: dominio-publico-eeuu
+      verificada: true
+      url_termos: "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: false
+      atribucion_obrigatoria: "Menne, M.J. et al. (2012), Global Historical Climatology Network - Daily (GHCN-Daily), NOAA NCEI"
+      nota_verificacion: >
+        Obra do goberno federal dos EE. UU.: dominio público, sen restrición de
+        uso comercial. Escóllese fronte ás alternativas obvias por iso mesmo:
+        MeteoGalicia e AEMET esixen clave, e a capa gratuíta de
+        Open-Meteo PROHIBE o uso comercial ("Commercial use ❌" na súa táboa de
+        plans, lida o 2026-07-29). Aceptala sería incoherente co criterio que
+        levou a rexeitar a capa CC BY-NC-SA da Xunta (ADR-0043).
+    verificacion:
+      probada_o: "2026-07-29"
+      resultado: ok
+      nota: >
+        Alcance real por estación: A Coruña 1930-2026 (TMAX/TMIN/PRCP),
+        Santiago-Labacolla 1943-2026, Lugo-Rozas PRCP desde 1951,
+        Ourense 1960-2026, Ourense-Instituto 1952-1969 (pechada).
+
+  - id: gbif
+    nome: "GBIF, Global Biodiversity Information Facility"
+    autoridade: "GBIF Secretariat (rede internacional de nodos)"
+    tipo: api-rest
+    tema: [natureza, ciencia, territorio]
+    estado: verificada
+    prioridade: 2
+    endpoint: "https://api.gbif.org/v1/occurrence/search"
+    cobertura_galicia: 2728431
+    aviso_tecnico: >
+      A agrupación GADM NON serve para concellos: Galicia é ESP.12_1, as
+      provincias son o nivel 2 e o nivel 3 son comarcas sen nome
+      ("n.a. (145)"). Hai que consultar por polígono (parámetro `geometry`,
+      WKT en sentido antihorario). O polígono ten que ser un anel só: nos
+      concellos con illas úsase a peza continental máis grande.
+    aviso_privacidade: >
+      §25 vale tamén para a natureza: unha coordenada precisa dunha especie
+      rara facilita a colleita ilegal ou a molestia nun niño. Publícanse
+      recontos e nomes a escala de concello —a mesma resolución dos atlas de
+      distribución publicados— e NINGUNHA coordenada de observación. GBIF xa
+      escurece por si mesmo os rexistros sensibles; este conector non desfai
+      ese traballo.
+    licenza:
+      id: mixta-por-rexistro
+      verificada: true
+      url_termos: "https://www.gbif.org/terms"
+      comercial: true
+      transformacion: true
+      redistribucion: false
+      atribucion_obrigatoria: "GBIF.org · consulta de ocorrencias"
+      nota_verificacion: >
+        Cada rexistro leva a súa propia licenza (CC0 1.0, CC BY 4.0 ou
+        CC BY-NC 4.0), e por iso o conxunto NON se pode redistribuír como
+        tal. O que se publica aquí non son rexistros senón feitos agregados
+        derivados deles (cantas observacións e de que especies por concello),
+        citando a GBIF como esixe a súa política de uso. Ningún rexistro
+        individual, e ningunha coordenada, sae ao navegador.
+    verificacion:
+      probada_o: "2026-07-29"
+      resultado: ok
+      nota: >
+        2.728.431 observacións en Galicia (gadmGid=ESP.12_1 — ollo, ESP.13_1
+        son Baleares). Consulta por polígono probada en Folgoso do Courel:
+        24.119 rexistros con facetas de especie. Sen credencial.
+
+  - id: ideg-biodiversidade
+    nome: "Catálogo galego de árbores senlleiras (Decreto 67/2007)"
+    autoridade: "Xunta de Galicia, Dirección Xeral de Patrimonio Natural / IDEG"
+    tipo: arcgis-rest
+    tema: [natureza, patrimonio, territorio]
+    estado: verificada
+    prioridade: 2
+    endpoint: "https://ideg.xunta.gal/servizos/rest/services/DistribucionEspecies/Biodiversidade/MapServer"
+    capas:
+      arbores_senlleiras:    { id: 0, entidades: 157, xeometria: punto }
+      formacions_senlleiras: { id: 1, entidades: 48 }
+    campos_clave:
+      arbores_senlleiras: [CODIGO, FAMILIA, NOME_CIENT, NOME_VULG, PROVINCIA, CONCELLO, PARROQUIA, LUGAR, ALTURA, DIAM_COPA]
+    aviso_tecnico: >
+      DIAM_COPA é o diámetro da COPA, non o do tronco. Esta capa non trae
+      diámetro normal nin perímetro de fuste: non se pode falar de "grosor do
+      tronco". A xeometría nativa é EPSG:25829; pedir outSR=4326 con f=geojson.
+    licenza:
+      id: CC-BY-4.0
+      verificada: true
+      url_termos: "https://mapas.xunta.gal/gl/aviso-legal"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: false
+      atribucion_obrigatoria: "Fonte dos datos: Xunta de Galicia"
+      nota_verificacion: >
+        O rexistro ISO desta capa é de 2015 e di literalmente "Consultar co
+        responsable dos datos", que non é unha licenza. O aviso legal do portal
+        de mapas si o é, e é explícito: a información "é susceptible de
+        reutilización, quedando autorizada a súa reprodución total ou parcial,
+        modificación, distribución e comunicación, para usos comerciais e non
+        comerciais", coa obriga de citar a fonte e de non desnaturalizar o
+        contido. Os rexistros modernos do mesmo Xeocatálogo xa declaran
+        CC BY 4.0 expresamente. Tómase esa como licenza aplicable.
+    verificacion:
+      probada_o: "2026-07-29"
+      resultado: ok
+      nota: >
+        Capa 0: 157 entidades, 72.960 bytes. Capa 1: 48 entidades, 21.156 bytes.
+        exceededTransferLimit nulo nas dúas: non fai falla paxinar.
+
+  - id: ideg-patrimonio-cultural
+    nome: "Catálogo do Patrimonio Cultural de Galicia (Plan Básico Autonómico)"
+    autoridade: "Xunta de Galicia, Consellería de Cultura / IDEG"
+    tipo: arcgis-rest
+    tema: [cultura, patrimonio, historia, arqueoloxia, memoria]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://ideg.xunta.gal/servizos/rest/services/PBA/Afeccions_PatrimonioCultural/MapServer"
+    capas:
+      catalogo_elementos: { id: 11, entidades: 80010, xeometria: punto }
+      bic_elementos:      { id: 2,  entidades: 664 }
+      bic_incoados:       { id: 3 }
+      bic_area_integral:  { id: 4 }
+      camino_santiago_principal:    { id: 16 }
+      camino_santiago_arqueoloxico: { id: 18 }
+      plans_especiais:    { id: 13 }
+    campos_clave:
+      catalogo_elementos: [NOME, PROVINCIA, CONCELLO, PARROQUIA, LUGAR, TIPOLOXIA, INTERESE, COD_INE, ID_IPAGA, FICHA, NIVEL, CLASIFICAC]
+    tipoloxias: 124
+    exemplos_tipoloxia:
+      - "Castro · Petróglifo · Mámoa · Dolmen · Menhir · Necrópole"
+      - "Cruceiro · Igrexa · Capela · Mosteiro · Pazo · Casa brasonada"
+      - "Construcións para o gran (hórreos) · Muíño · Ferrería · Neveira · Salinas"
+      - "Foxo de lobo · Calzada romana · Miliario · Campamento romano"
+      - "Pecio · Sinais marítimas · Faro · Peirao · Cetárea"
+    aviso_privacidade: >
+      ⚠ SENSIBILIDADE ARQUEOLÓXICA. O catálogo inclúe xacementos non escavados
+      e areas de dispersión de materiais. As normas do proxecto prohiben amosar
+      información que facilite o expolio. Antes de publicar coordenadas
+      precisas de xacementos hai que aplicar xeneralización espacial e revisar
+      caso por caso. Os contadores agregados por concello NON teñen ese risco.
+    licenza:
+      id: CC-BY-SA-4.0
+      verificada: true
+      url_termos: "https://abertos.xunta.gal/condicions-de-uso-menu"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: true
+      atribucion_obrigatoria: "Fonte dos datos: Xunta de Galicia"
+    verificacion:
+      probada_o: "2026-07-28"
+      resultado: ok
+      nota: >
+        80.010 elementos catalogados e 664 BIC, con data de xuño de 2026.
+        Reconto agregado por concello: os 313 concellos teñen patrimonio.
+        Santiago de Compostela encabeza con 3.059 elementos. 124 tipoloxías
+        distintas. Localizado enumerando o catálogo ArcGIS do IDEG, que non
+        está publicado na web do organismo.
+
+  - id: ige-api-datos
+    nome: "IGE, API de descarga de táboas estatísticas"
+    autoridade: "Instituto Galego de Estatística"
+    tipo: rest-json
+    tema: [demografia, economia, vivenda, emprego, estatistica]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://www.ige.gal/igebdt/igeapi"
+    patrons:
+      datos:      "https://www.ige.gal/igebdt/igeapi/json/datos/{tabla}/{selecion}"
+      metadatos:  "https://www.ige.gal/igebdt/igeapi/json/metadatos/{tabla}"
+      indicadores: "https://www.ige.gal/igebdt/igeapi/datosindi/{indicador}"
+    documentacion: "https://ige.gal/web/mostrar_paxina.jsp?paxina=004015"
+    formatos: [json, json-stat, csv]
+    encoding: "ISO-8859-1"     # ⚠ non é UTF-8; normalizar na ingesta
+    licenza:
+      id: termos-propios-ige
+      aviso_obrigatorio: >
+        Este produto emprega a API de datos do Instituto Galego de
+        Estatística (IGE), pero non está certificado ou aprobado polo IGE
+      verificada: true
+      url_termos: "https://ige.gal/web/mostrar_paxina.jsp?paxina=004015"
+      comercial: true
+      transformacion: false     # ⚠ prohibido modificar datos ou metadatos
+      redistribucion: true
+      compartir_igual: false
+      atribucion_obrigatoria: >
+        Este produto emprega a API de datos do Instituto Galego de Estatística
+        (IGE), pero non está certificado ou aprobado polo IGE
+      obrigas_extra:
+        - "AVISO OBRIGATORIO literal en calquera superficie que use estes datos."
+        - "Prohibido modificar ou editar os datos, metadatos ou ligazóns."
+        - "O IGE resérvase o dereito a limitar peticións repetidas."
+    verificacion:
+      probada_o: "2026-07-28"
+      resultado: ok
+      nota: >
+        Táboa 1552 "Evolución da poboación 1900-2025" devolveu datos reais
+        (Galicia 1981: 2.811.912 · 1991: 2.731.669 · 2001: 2.695.880 ·
+        2011: 2.772.928). Metadatos confirman fonte INE e data de gravación
+        2025-12-04.
+
+  - id: dog
+    nome: "Diario Oficial de Galicia"
+    autoridade: "Xunta de Galicia"
+    tipo: portal-html
+    tema: [normativa, poder-e-lei, agora]
+    estado: verificada
+    prioridade: 2
+    endpoint: "https://www.xunta.gal/diario-oficial-galicia/mostrarContenido.do"
+    aviso_tecnico: >
+      A canle está no sumario por seccións, non onde se buscara. O buscador
+      oficial carga por JavaScript e devolve cero por POST; o RSS só trae o
+      día de hoxe; e o índice diario é PDF, que o robots.txt da Xunta veta
+      (`Disallow: /dog/*.pdf`).
+      O que si serve: `mostrarContenido.do?…&ruta=/AAAA/AAAAMMDD/SeccionesN_gl.html`,
+      HTML e non vetado, que lista todos os documentos do día como
+      `/dog/Publicados/AAAA/AAAAMMDD/Anuncio*_gl.html`. Chega ata 2013.
+      TRAMPA: devolve 200 cunha páxina de erro para as datas que non existen.
+      Compróbase o corpo, non o código de estado.
+      Só se collen os `.html`; de cada documento hai tamén PDF e ese non se toca.
+    licenza:
+      id: reutilizacion-info-publica
+      verificada: true
+      url: "https://www.xunta.gal/aviso-legal-do-portal-da-xunta"
+      atribucion: "Xunta de Galicia · DOG"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      nota: >
+        Reutilización de información do sector público (Lei 37/2007), a mesma
+        base coa que xa entra a Gazeta.
+    verificacion:
+      probada_o: "2026-07-30"
+      resultado: ok
+      nota: >
+        Comprobado o 30/07/2026: o sumario do día lista 14 documentos en HTML
+        e liga ao día anterior, así que o arquivo percórrese cara atrás sen
+        adiviñar datas. 2024 e 2026 responden; 2010 e 1997 non (formato
+        anterior).
+
+  - id: meteogalicia-meteosix
+    nome: "MeteoGalicia, API MeteoSIX v4"
+    autoridade: "MeteoGalicia · Xunta de Galicia"
+    tipo: rest-json
+    tema: [meteoroloxia, agora, risco, mar]
+    estado: bloqueada
+    prioridade: 1
+    endpoint: "https://servizos.meteogalicia.gal/apiv4/"
+    documentacion: "https://meteo-estaticos.xunta.gal/datosred/infoweb/meteo/proxectos/meteosix/API_MeteoSIX_v4_gl.pdf"
+    operacions: [getNumericForecastInfo, getObservationInfo, getStationInfo]
+    bloqueo:
+      motivo: "Require API_KEY persoal en todas as peticións."
+      accion: "Solicitar clave a MeteoGalicia."
+    licenza:
+      id: pendente
+      verificada: false
+    verificacion:
+      probada_o: "2026-07-28"
+      resultado: requiere-credencial
+
+  - id: galiciana
+    nome: "Galiciana, Biblioteca Dixital de Galicia"
+    autoridade: "Xunta de Galicia · Consellería de Cultura"
+    tipo: oai-pmh
+    tema: [memoria, cultura, patrimonio, arquivo]
+    estado: pendente
+    prioridade: 2
+    endpoint: "https://biblioteca.galiciana.gal/"
+    licenza: { id: pendente, verificada: false }
+    verificacion:
+      probada_o: "2026-07-28"
+      resultado: alcanzable
+      nota: "Portal 200. Falta localizar o endpoint OAI-PMH exacto e os sets."
+
+  - id: galicia-nomeada
+    nome: "Galicia Nomeada, microtoponimia colaborativa"
+    autoridade: "Xunta de Galicia · Real Academia Galega"
+    tipo: portal-html
+    tema: [toponimia, lingua, memoria-oral]
+    estado: pendente
+    prioridade: 2
+    endpoint: "https://galicianomeada.xunta.gal/"
+    licenza: { id: pendente, verificada: false }
+    verificacion:
+      probada_o: "2026-07-28"
+      resultado: alcanzable
+      nota: >
+        Contén microtoponimia achegada pola cidadanía. Require revisión
+        específica de consentimento e autoría antes de calquera ingesta
+        (ver ADR-0005).
+
+  - id: abertos-xunta
+    nome: "Portal Abertos, catálogo de datos abertos de Galicia"
+    autoridade: "Xunta de Galicia"
+    tipo: catalogo-dcat
+    tema: [catalogo]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://abertos.xunta.gal/"
+    catalogo_rdf: "https://abertos.xunta.gal/busca-de-datos.rdf"
+    licenza:
+      id: CC-BY-SA-4.0
+      verificada: true
+      url_termos: "https://abertos.xunta.gal/condicions-de-uso-menu"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: true
+      atribucion_obrigatoria: "Fonte dos datos: Xunta de Galicia"
+    verificacion:
+      probada_o: "2026-07-28"
+      resultado: ok
+
+
+  - id: hispana-oai
+    nome: "Hispana, agregador nacional de patrimonio dixital (OAI-PMH)"
+    autoridade: "Ministerio de Cultura"
+    tipo: oai-pmh
+    tema: [memoria, cultura, arquivo, documentos]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://hispana.mcu.es/i18n/oai/oai.cmd"
+    sets_galicia:
+      gal: 341359      # rexistros de GALICIANA agregados; reconto real 2026-07-28
+      gal2: por-medir
+    nota_operativa: >
+      É A VÍA DE ENTRADA AO FONDO DE GALICIANA mentres o OAI propio da Xunta
+      siga caído: Hispana recolleita os seus rexistros e sérveos
+      por OAI-PMH estándar. Cosecha comprobada: ListRecords do set 'gal'
+      devolveu 100 rexistros Dublin Core reais e completeListSize=341.359.
+    licenza:
+      id: CC0-1.0
+      verificada: true
+      url_termos: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-15945"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: false
+      nota: >
+        Verificado nos convenios do Ministerio de Cultura publicados no BOE
+        (p.ex. BOE-A-2022-15945, coa BNE): "todos los metadatos... se
+        publican bajo los términos de la Dedicación de Dominio Público
+        Universal CC0 1.0". APLICA SÓ AOS METADATOS: os obxectos dixitais
+        (imaxes, PDFs) conservan cada un os dereitos declarados no seu campo
+        edm:rights e revísanse peza a peza antes de amosar nada.
+    verificacion:
+      probada_o: "2026-07-28"
+      resultado: ok
+
+  - id: prensa-historica-oai
+    nome: "Biblioteca Virtual de Prensa Histórica (OAI-PMH)"
+    autoridade: "Ministerio de Cultura"
+    tipo: oai-pmh
+    tema: [memoria, prensa, hemeroteca]
+    estado: verificada
+    prioridade: 2
+    endpoint: "https://prensahistorica.mcu.es/i18n/oai/oai.cmd"
+    nota_operativa: >
+      Hemeroteca histórica dixitalizada do Ministerio, con cabeceiras galegas.
+      Os sets son por data de alta, non por territorio: hai que cosechar e
+      filtrar por lugar de publicación nos metadatos.
+    licenza: { id: pendente, verificada: false }
+    verificacion:
+      probada_o: "2026-07-28"
+      resultado: ok
+      nota: "Identify devolveu XML OAI-PMH válido; adminEmail info.bvph@mcu.es."
+
+  - id: sirfog-incendios
+    nome: "SIRFOG, perímetros de incendios forestais (campañas)"
+    autoridade: "Xunta de Galicia, Consellería do Medio Rural"
+    tipo: arcgis-rest
+    tema: [incendios, memoria-do-lume, risco, terra]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://ideg.xunta.gal/servizos/rest/services/SIRFOG/CAMPANHAS_INCENDIOS/MapServer"
+    capa: 0
+    entidades: 4376
+    cobertura_temporal: "2020-01-01 a 2022 (campañas 2020, 2021 e 2022)"
+    superficie_total_ha: 72849
+    aviso_tecnico: >
+      ⚠ O campo DATA mestura DD/MM/AAAA e DD/MM/AA: 1.899 lumes de 2022 veñen
+      co ano a dous díxitos. Un min/max textual sobre DATA dá "2021" como
+      máximo e engana. Normalizar sempre o ano na ingesta.
+    campos: [CODIGO, SUPERFICIE, PERIMETRO, DATA]
+    nota_operativa: >
+      Perímetros poligonais reais con data e superficie. Cobre as campañas
+      2020, 2021 e 2022 (reconto real por ano: 1.527 + 950 + 1.899). Para o histórico longo hai
+      que combinar con EFFIS (2000+) e coa capa PBA
+      Afeccions_outras_AreasIncendiadas. Núcleo da futura MEMORIA DO LUME.
+    licenza:
+      id: CC-BY-SA-4.0
+      verificada: true
+      url_termos: "https://abertos.xunta.gal/condicions-de-uso-menu"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: true
+      atribucion_obrigatoria: "Fonte dos datos: Xunta de Galicia"
+    verificacion:
+      probada_o: "2026-07-28"
+      resultado: ok
+
+  - id: ideg-extra
+    nome: "IDEG, aeroxeradores, viñedo e sendas"
+    autoridade: "Xunta de Galicia"
+    tipo: arcgis-rest
+    tema: [enerxia, viño, camiños, paisaxe, terra]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://ideg.xunta.gal/servizos/rest/services"
+    capas:
+      - servizo: "RecursosEnerxeticos/enerxia_eolica_v2"
+        capas: [4, 1]
+        entidades: 5121
+        nota: >
+          As capas teñen 5.163 e 386 rexistros, pero inclúen torres de
+          medición e subestacións. Aeroxeradores propiamente ditos
+          (INFRAEST='AEROXERADOR'): 4.820 en funcionamento e 301 en
+          tramitación.
+        campos: [NOME, DIAM, ALT, INFRAEST]
+      - servizo: "Viticola/Viticola"
+        capas: [0]
+        entidades: 348149
+        nota: "parcelas de viñedo rexistrado; agrégase por concello, non se serve unha a unha"
+        campos: [PROVINCIA, MUNICIPIO, SUPERFICIE]
+      - servizo: "sendas/sendas"
+        capas: [0]
+        entidades: 266
+        nota: "etapas con nome, pendente media, ficha en PDF e ata sete fotos"
+        campos: [NAME, AVG_SLOPE, FICHA]
+    nota_operativa: >
+      Os aeroxeradores son o mapa máis político que se pode debuxar hoxe en
+      Galicia, e debúxase sen opinar: os que xiran nunha cor, os que están en
+      tramitación noutra. O viñedo remata a gastronomía por baixo, porque di
+      onde está plantada a viña e non só o que declara o prego. As sendas
+      veñen case montadas.
+    licenza:
+      id: CC-BY-SA-4.0
+      verificada: true
+      url_termos: "https://abertos.xunta.gal/condicions-de-uso-menu"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: true
+      atribucion_obrigatoria: "Fonte dos datos: Xunta de Galicia"
+    verificacion:
+      probada_o: "2026-07-31"
+      resultado: ok
+      nota: "as tres consultadas contra o servizo real; reconto verificado"
+
+  - id: alpi-csic
+    nome: "Atlas Lingüístico de la Península Ibérica (ALPI)"
+    autoridade: "CSIC, Centro de Ciencias Humanas y Sociales"
+    tipo: web
+    tema: [lingua, fala, dialectoloxia, cultura]
+    estado: verificada
+    prioridade: 1
+    endpoint: "http://alpi.csic.es/consultaALPI/form_cons.php"
+    cobertura_temporal: "enquisas de 1931 a 1935; as galegas, 1934-1935"
+    puntos_totais: 435
+    puntos_galicia: 53
+    preguntas: 102
+    nota_operativa: >
+      A diferenza do ALGa, o ALPI ten os datos por punto de enquisa na base
+      de datos, non só no papel: cada resposta vén co seu lugar, en
+      ortografía e en alfabeto fonético. As enquisas galegas fíxoas Aníbal
+      Otero. Isto é o que permite debuxar isoglosas medidas en vez de
+      calcalas dun PNG.
+    aviso_tecnico: >
+      A aplicación ignora os filtros de zona, provincia e lugar: devolve
+      sempre os 435 puntos, así que hai que filtrar na ingesta. E os valores
+      non están no texto da táboa senón dentro de <input readonly value>,
+      polo que ler a táboa como texto dá columnas baleiras. Só serve por
+      HTTP, sen TLS.
+    licenza:
+      id: "uso-non-comercial-con-cita"
+      verificada: true
+      url_termos: "http://www.alpi.csic.es/aviso-legal"
+      comercial: false
+      transformacion: true
+      redistribucion: true
+      atribucion_obrigatoria: "Atlas Lingüístico de la Península Ibérica (ALPI) · CSIC"
+      texto_literal: >
+        Se permite exclusivamente el uso no comercial de la información
+        obtenida en este portal, entendiendo como tal el que no conlleva
+        aprovechamiento económico directo, indirecto o diferido, siempre que
+        se cite el portal. Cualquier uso distinto necesitará un convenio
+        específico con el productor de la información. Siempre que se muestre
+        o se difunda información procedente del ALPI, aunque se incorpore de
+        forma parcial o se utilice para cualquier producto derivado, el
+        usuario debe comprometerse a citar la fuente.
+    verificacion:
+      probada_o: "2026-07-31"
+      resultado: ok
+      nota: "consultado o servizo real; 102 preguntas e 435 puntos comprobados"
+
+  - id: ideg-fontan-1845
+    nome: "Carta Xeométrica de Galicia (Fontán, 1845), xeorreferenciada"
+    autoridade: "Xunta de Galicia"
+    tipo: wms
+    tema: [mapas-antigos, historia, terra]
+    estado: verificada
+    prioridade: 2
+    endpoint: "https://ideg.xunta.gal/servizos/services/Cartografia_Historica/Fontan_1845/MapServer/WMSServer"
+    cobertura_temporal: "1845"
+    nota_operativa: >
+      O primeiro mapa científico de Galicia, levantado por Domingo Fontán
+      entre 1817 e 1834 e publicado en 1845. A Xunta xa o ten
+      xeorreferenciado, así que se pode poñer debaixo do mapa actual e
+      comparar rúa a rúa. É a fonte do catalexo de A Nosa Historia.
+    aviso_tecnico: >
+      Servizo WMS, non de teselas: pídese con bbox-epsg-3857 e devolve PNG.
+      Chámase directamente desde a interface, sen intermediario.
+    licenza:
+      id: CC-BY-SA-4.0
+      verificada: true
+      url_termos: "https://abertos.xunta.gal/condicions-de-uso-menu"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: true
+      atribucion_obrigatoria: "Fonte dos datos: Xunta de Galicia"
+    verificacion:
+      probada_o: "2026-08-01"
+      resultado: ok
+      nota: "usado polo catalexo do atlas; rexistrado ao retirar o proxy de teselas"
+
+  - id: patrimoniogalego
+    nome: "Patrimonio Galego, catálogo cidadán do patrimonio"
+    autoridade: "Asociación Patrimonio Galego"
+    tipo: web
+    tema: [patrimonio, cultura, memoria]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://patrimoniogalego.net/"
+    entidades: 13829
+    nota_operativa: >
+      Catálogo feito por veciñas e veciños, ficha a ficha, do que a
+      administración non cataloga: hórreos, cruceiros, fontes, muíños. É a
+      única fonte do proxecto que non ten detrás nin unha institución nin un
+      contrato, e por iso mesmo cobre o que ningunha outra cobre. O
+      robots.txt pide Crawl-delay de 10 segundos e respéctase: son unhas 38
+      horas de colleita, así que vai en segundo plano e retómase onde quedou.
+    licenza:
+      id: sen-licenza-declarada
+      verificada: false
+      comercial: false
+      transformacion: true
+      redistribucion: true
+      atribucion_obrigatoria: "Patrimonio Galego · patrimoniogalego.net"
+      nota: >
+        Non hai licenza declarada nin permiso expreso. As fichas publícanse
+        coa cita e coa ligazón á ficha orixinal, e retíranse se a asociación
+        o pide.
+      excepcion:
+        desde: "2026-08-10"
+        razon: >-
+          mantense publicado coa cita mentres se pide
+          permiso, e retírase o mesmo día se a asociación o pide
+    verificacion:
+      probada_o: "2026-07-31"
+      resultado: ok
+
+  - id: nasa-gibs
+    nome: "NASA GIBS, mosaicos satelitais globais (WMTS sen credencial)"
+    autoridade: "NASA EOSDIS"
+    tipo: wmts
+    tema: [satelite, terra, viaxe-no-tempo, cambio]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best"
+    capas_clave:
+      - { nome: "MODIS_Terra_CorrectedReflectance_TrueColor", desde: 2000, resolucion: "250 m", cadencia: diaria }
+      - { nome: "HLS_S30_Nadir_BRDF_Adjusted_Reflectance", desde: 2015, resolucion: "30 m", cadencia: "2-5 días", nota: "Sentinel-2 harmonizado" }
+      - { nome: "HLS_L30_Nadir_BRDF_Adjusted_Reflectance", desde: 2013, resolucion: "30 m", nota: "Landsat harmonizado" }
+    nota_operativa: >
+      Satélite do pasado SEN credencial: teselas WMTS con parámetro de data.
+      Probas reais sobre Galicia: MODIS 2003-08-15 e 2023-07-01 devolveron
+      imaxe; HLS Sentinel-2 do 2024-06-20 devolveu 111 KB reais. Permite unha
+      liña temporal satelital diaria desde 2000 sen pedirlle nada a ninguén.
+      OLLO: cada data é unha pasada real con nubes reais; haberá que escoller
+      datas limpas ou usar compostos.
+    licenza:
+      id: nasa-open
+      verificada: true
+      url_termos: "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      atribucion_obrigatoria: "Imaxe de fondo: NASA Global Imagery Browse Services (GIBS), ESDIS"
+      nota: >
+        A política de datos de NASA Earth Science é de «full and open
+        sharing». A documentación de GIBS pide o recoñecemento «We
+        acknowledge the use of imagery provided by services from NASA's
+        Global Imagery Browse Services (GIBS), part of NASA's Earth Science
+        Data and Information System (ESDIS)», e a cadea curta que se amosa
+        no mapa é a súa forma breve en galego, coa longa na folla de fontes.
+    verificacion:
+      probada_o: "2026-08-03"
+      resultado: ok
+      nota: >
+        Verificada a política e o recoñecemento na documentación oficial o 3
+        de agosto de 2026, ao substituír ArcGIS World Imagery como fondo do
+        mar. A tesela que usa o atlas
+        (BlueMarble_ShadedRelief_Bathymetry, GoogleMapsCompatible_Level8)
+        devolveu 200 e 16 kB de JPEG na mesma comprobación.
+
+
+  - id: aws-terrain-tiles
+    nome: "Terrain Tiles, modelo de elevación global en teselas (AWS Open Data)"
+    autoridade: "Amazon Web Services Open Data Sponsorship Program · Tilezen"
+    tipo: teselas-raster
+    tema: [relevo, terra]
+    estado: verificada
+    prioridade: 2
+    endpoint: "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
+    nota_operativa: >
+      É a elevación que dá o sombreado do relevo do atlas. Non se colleita:
+      pídese tesela a tesela desde o navegador, así que non hai bronce e a
+      súa licenza compróbaa `scripts/atribucions.py` e non
+      `fonte_utilizable()`. En Galicia o dato de debaixo é o EU-DEM de
+      Copernicus, que é o que hai que citar.
+    licenza:
+      id: terrain-tiles-mixta
+      verificada: true
+      url_termos: "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      atribucion_obrigatoria: >
+        Relevo: Terrain Tiles (AWS Open Data). En Europa, produced using
+        Copernicus data and information funded by the European Union ·
+        EU-DEM layers
+      nota: >
+        A licenza é distinta segundo a rexión, e por iso o proxecto cita a
+        que lle toca. A folla de atribución de Tilezen dá a cadea exacta que
+        se debe amosar para Europa, que é a que se usa.
+    verificacion:
+      probada_o: "2026-08-03"
+      resultado: ok
+
+  - id: ign-pnoa-teselas
+    nome: "PNOA WMTS, ortofoto de España en teselas"
+    autoridade: "Instituto Geográfico Nacional de España"
+    tipo: wmts
+    tema: [ortofoto, terra]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://www.ign.es/wmts/pnoa-ma"
+    nota_operativa: >
+      A ortofoto que se ve ao premer «Satélite». Cobre Galicia enteira a 25
+      cm por píxel, moito mellor que calquera mosaico mundial, así que vai
+      por riba e o de NASA só se ve onde ela non chega: o mar aberto e a
+      raia con Portugal. Como as demais teselas, pídese desde o navegador.
+    licenza:
+      id: CC-BY-4.0
+      verificada: true
+      url_termos: "https://www.ign.es/web/ign/portal/ign-derechos-uso"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      atribucion_obrigatoria: "PNOA © Instituto Geográfico Nacional de España"
+    verificacion:
+      probada_o: "2026-08-03"
+      resultado: ok
+
+  - id: microtoponimia-galicia
+    nome: "Microtoponimia de Galicia (Galicia Nomeada / RAG)"
+    autoridade: "Xunta de Galicia · Real Academia Galega (Seminario de Onomástica)"
+    tipo: descarga-csv
+    tema: [toponimia, lingua, memoria-oral, lendas]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://abertos.xunta.gal/catalogo/territorio-vivienda-transporte/-/dataset/0159/microtoponimia-galicia/101/acceso-aos-datos.csv"
+    entidades_aprox: 478000
+    nota_operativa: >
+      ~478.000 microtopónimos xeorreferenciados: nomes de leiras, penas,
+      fontes, camiños. É ademais A PONTE CARA ÁS LENDAS: topónimos como
+      "Fonte da Moura" ou "Pena dos Mouros" codifican tradición oral, e a
+      clasificación por tipoloxía xeográfica permite atopalos. Alternativa
+      con licenza limpa mentres Galicia Encantada non conceda permiso.
+    licenza:
+      id: CC-BY-SA-4.0
+      verificada: true
+      url_termos: "https://abertos.xunta.gal/condicions-de-uso-menu"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: true
+      atribucion_obrigatoria: "Fonte dos datos: Xunta de Galicia"
+    verificacion:
+      probada_o: "2026-07-28"
+      resultado: ok
+
+
+  - id: pescadegalicia
+    nome: "Pesca de Galicia, primeira venda en lonxa"
+    autoridade: "Xunta de Galicia, Consellería do Mar"
+    tipo: descarga-csv
+    tema: [mar, pesca, economia, terra]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://www.pescadegalicia.gal/descargas/pescafresca/pescafresca{ano}.csv"
+    cobertura_temporal: "2003-2025 (23 anos)"
+    formato: "CSV sen cabeceira, separador ;, UTF-8 con BOM"
+    campos: [data, grupo, cod_fao, especie, provincia, zona, lonxa, kg, importe_eur, eur_kg]
+    nota_operativa: >
+      Descarga directa sen credencial. Un ano son ~18 MB e ~200.000 vendas:
+      o conector agrega por lonxa e por especie antes de chegar ao
+      navegador. NON é a captura total: o que non pasa por lonxa non consta.
+    licenza:
+      id: CC-BY-SA-4.0
+      verificada: true
+      url_termos: "https://abertos.xunta.gal/condicions-de-uso-menu"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: true
+      atribucion_obrigatoria: "Fonte dos datos: Xunta de Galicia"
+    verificacion:
+      probada_o: "2026-07-29"
+      resultado: ok
+      nota: "pescafresca2024.csv devolveu 18,1 MB de vendas reais por lonxa."
+
+  - id: bateas-pescadegalicia
+    nome: "Ubicación de cuadrículas dos polígonos de cultivo (bateas)"
+    autoridade: "Xunta de Galicia, Consellería do Mar"
+    tipo: visor-json
+    tema: [mar, economia, territorio, terra]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://www.pescadegalicia.gal/ubicacion-cuadriculas"
+    cobertura_temporal: "Estado actual das concesións, sen serie histórica"
+    formato: "GeoJSON por POST, coordenadas UTM 29N (EPSG:25829) como texto"
+    campos: [poligono, cuadricula, ocupada, nombre, numRegistro, codigoRega,
+             subtipo, tipoPermiso, coordenadaX, coordenadaY]
+    nota_operativa: >
+      Non hai descarga nin API documentada: é o servidor do visor. Pídese o
+      testemuño `_csrf` dun campo agochado da páxina e mándase en
+      `X-CSRF-TOKEN` coa cookie da mesma sesión, senón responde 403. Dúas
+      chamadas: `cargar-mapa` (5.171 cuadrículas, 2,1 MB) e
+      `cargar-poligonos` (67 polígonos). O sitio non ten robots.txt.
+    aviso_ocupacion: >
+      Unha cuadrícula ocupada é un sitio con concesión en vigor, non unha
+      batea vista dende o aire hoxe. As baleiras son sitio autorizado sen
+      ocupar e cóntanse á parte.
+    aviso_texto: >
+      O tipo de permiso e o subtipo chegan do servidor co carácter de
+      substitución dentro dos bytes, non por un erro de lectura noso.
+      Repáranse os catro valores coñecidos e o resto pasa tal cal.
+    licenza:
+      id: CC-BY-SA-4.0
+      verificada: true
+      url_termos: "https://abertos.xunta.gal/condicions-de-uso-menu"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: true
+      atribucion_obrigatoria: "Fonte dos datos: Xunta de Galicia"
+    nota_licenza: >
+      O visor non leva aviso de licenza propio. O que se aplica son as
+      condicións xerais de reutilización da información da Xunta, que son as
+      mesmas que xa se verificaron para os demais datos da Consellería.
+    verificacion:
+      probada_o: "2026-08-08"
+      resultado: ok
+      nota: >
+        cargar-mapa devolveu 2.119.192 bytes e 5.171 cuadrículas, 3.713
+        delas ocupadas; cargar-poligonos, 67 polígonos.
+
+# -----------------------------------------------------------------------------
+# ESTADO
+# -----------------------------------------------------------------------------
+
+  - id: ign-pnoa-historico
+    nome: "PNOA Histórico, ortofotos históricas de España"
+    autoridade: "Instituto Geográfico Nacional (IGN/CNIG)"
+    tipo: wms
+    tema: [memoria, territorio, viaxe-no-tempo]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://www.ign.es/wms/pnoa-historico"
+    capas_clave:
+      # Verificado por GetMap real sobre Santiago (bbox -8.56,42.86,-8.51,42.90)
+      - { nome: "AMS_1956-1957",             etiqueta: "Voo americano 1956-57", cobertura_galicia: confirmada }
+      - { nome: "Interministerial_1973-1986", etiqueta: "Interministerial",      cobertura_galicia: sen-datos-nesa-proba }
+      - { nome: "Nacional_1981-1986",         etiqueta: "Nacional",              cobertura_galicia: sen-datos-nesa-proba }
+      - { nome: "PNOA2020",                   etiqueta: "PNOA 2020",             cobertura_galicia: confirmada }
+      - { nome: "PNOA2023",                   etiqueta: "PNOA 2023",             cobertura_galicia: confirmada }
+      - { nome: "PNOA2021",                   etiqueta: "PNOA 2021",             cobertura_galicia: sen-datos-nesa-proba }
+      - { nome: "PNOA2022",                   etiqueta: "PNOA 2022",             cobertura_galicia: sen-datos-nesa-proba }
+    aviso_cobertura: >
+      ⚠ A cobertura anual do PNOA é PARCIAL: cada rexión voase cada 2-3 anos.
+      O conector NON debe asumir que existe unha capa por ano. Debe sondar a
+      cobertura real por bbox e ano, e a interface só pode ofrecer os anos con
+      datos confirmados para ese lugar. Ver ADR-0006.
+    licenza:
+      id: CC-BY-4.0
+      verificada: true
+      url_termos: "https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: false
+      # Fórmula literal que o propio servizo declara en <AccessConstraints>.
+      # A licenza do IGN esixe usar esa, non unha inventada por nós.
+      atribucion_obrigatoria: "CC BY 4.0 scne.es"
+      obrigas_extra:
+        - "A atribución debe verse a pé de mapa, lexible e xunto aos datos."
+        - "Se se modifican os datos, antepoñer 'Obra derivada de'."
+        - "Orde FOM/2807/2015: uso libre e gratuíto citando orixe e propiedade."
+    verificacion:
+      probada_o: "2026-07-28"
+      resultado: ok
+      nota: >
+        GetCapabilities 200 (99 KB, 70 capas). GetMap de AMS_1956-1957 sobre
+        Santiago devolveu unha imaxe PNG real de 314.918 bytes coa trama
+        parcelaria e o casco histórico recoñecibles.
+
+  - id: ign-base-wms
+    nome: "IGN Base, cartografía base INSPIRE"
+    autoridade: "Instituto Geográfico Nacional"
+    tipo: wms
+    tema: [cartografia]
+    estado: verificada
+    prioridade: 2
+    endpoint: "https://www.ign.es/wms-inspire/ign-base"
+    licenza:
+      id: CC-BY-4.0
+      verificada: true
+      url_termos: "https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: false
+      # Fórmula literal que o propio servizo declara en <AccessConstraints>.
+      # A licenza do IGN esixe usar esa, non unha inventada por nós.
+      atribucion_obrigatoria: "CC BY 4.0 scne.es"
+      obrigas_extra:
+        - "A atribución debe verse a pé de mapa, lexible e xunto aos datos."
+        - "Se se modifican os datos, antepoñer 'Obra derivada de'."
+        - "Orde FOM/2807/2015: uso libre e gratuíto citando orixe e propiedade."
+    verificacion: { probada_o: "2026-07-28", resultado: ok }
+
+  - id: ign-pnoa-ma
+    nome: "PNOA máxima actualidade, ortofoto actual"
+    autoridade: "Instituto Geográfico Nacional"
+    tipo: wms
+    tema: [cartografia, satelite]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://www.ign.es/wms-inspire/pnoa-ma"
+    capa: "OI.OrthoimageCoverage"
+    licenza:
+      id: CC-BY-4.0
+      verificada: true
+      url_termos: "https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: false
+      # Fórmula literal que o propio servizo declara en <AccessConstraints>.
+      # A licenza do IGN esixe usar esa, non unha inventada por nós.
+      atribucion_obrigatoria: "CC BY 4.0 scne.es"
+      obrigas_extra:
+        - "A atribución debe verse a pé de mapa, lexible e xunto aos datos."
+        - "Se se modifican os datos, antepoñer 'Obra derivada de'."
+        - "Orde FOM/2807/2015: uso libre e gratuíto citando orixe e propiedade."
+    verificacion:
+      probada_o: "2026-07-28"
+      resultado: ok
+      nota: "GetMap sobre Santiago devolveu 696.975 bytes de imaxe real."
+
+  - id: ign-mdt-wcs
+    nome: "Modelo Dixital do Terreo (WCS)"
+    autoridade: "IGN · IDEE"
+    tipo: wcs
+    tema: [relevo, terra, xeoloxia]
+    estado: verificada
+    prioridade: 2
+    endpoint: "https://servicios.idee.es/wcs-inspire/mdt"
+    licenza:
+      id: CC-BY-4.0
+      verificada: true
+      url_termos: "https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: false
+      # Fórmula literal que o propio servizo declara en <AccessConstraints>.
+      # A licenza do IGN esixe usar esa, non unha inventada por nós.
+      atribucion_obrigatoria: "CC BY 4.0 scne.es"
+      obrigas_extra:
+        - "A atribución debe verse a pé de mapa, lexible e xunto aos datos."
+        - "Se se modifican os datos, antepoñer 'Obra derivada de'."
+        - "Orde FOM/2807/2015: uso libre e gratuíto citando orixe e propiedade."
+    verificacion: { probada_o: "2026-07-28", resultado: ok }
+
+  - id: ign-unidades-administrativas-wfs
+    nome: "Unidades administrativas INSPIRE (WFS)"
+    autoridade: "Instituto Geográfico Nacional"
+    tipo: wfs
+    tema: [limites, place-registry]
+    estado: verificada
+    prioridade: 3
+    endpoint: "https://www.ign.es/wfs-inspire/unidades-administrativas"
+    uso: "Fonte de contraste fronte ao IDEG. Non é a fonte primaria en Galicia."
+    licenza:
+      id: CC-BY-4.0
+      verificada: true
+      url_termos: "https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: false
+      # Fórmula literal que o propio servizo declara en <AccessConstraints>.
+      # A licenza do IGN esixe usar esa, non unha inventada por nós.
+      atribucion_obrigatoria: "CC BY 4.0 scne.es"
+      obrigas_extra:
+        - "A atribución debe verse a pé de mapa, lexible e xunto aos datos."
+        - "Se se modifican os datos, antepoñer 'Obra derivada de'."
+        - "Orde FOM/2807/2015: uso libre e gratuíto citando orixe e propiedade."
+    verificacion: { probada_o: "2026-07-28", resultado: ok }
+
+  - id: catastro-inspire-wfs
+    nome: "Catastro, WFS INSPIRE de parcelas catastrais"
+    autoridade: "Dirección General del Catastro"
+    tipo: wfs
+    tema: [parcelas, edificacions, territorio]
+    estado: verificada
+    prioridade: 3
+    endpoint: "https://ovc.catastro.meh.es/INSPIRE/wfsCP.aspx"
+    aviso_privacidade: >
+      ⚠ Nunca expoñer titularidade nin datos persoais asociados a parcelas.
+      Só xeometría e referencia catastral pública.
+    licenza: { id: pendente, verificada: false }
+    verificacion: { probada_o: "2026-07-28", resultado: ok }
+
+  - id: ine-api
+    nome: "INE, API Tempus3"
+    autoridade: "Instituto Nacional de Estadística"
+    tipo: rest-json
+    tema: [demografia, padron, estatistica]
+    estado: verificada
+    prioridade: 2
+    endpoint: "https://servicios.ine.es/wstempus/js/ES"
+    licenza:
+      id: CC-BY-SA-4.0
+      verificada: true
+      url_termos: "https://www.ine.es/ss/Satellite?L=es_ES&c=Page&cid=1254735849170&p=1254735849170&pagename=Ayuda%2FINELayout"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: true      # ⚠ mesma familia ca a Xunta: compatibles entre si
+      atribucion_obrigatoria: "Elaboración propia con datos extraídos del sitio web del INE: www.ine.es"
+      obrigas_extra:
+        - "Sen tratamento dos datos a fórmula é 'Fuente: Sitio web del INE: www.ine.es'."
+        - "Non desvirtuar o sentido da información."
+        - "Mencionar a data da última actualización cando estea incluída."
+        - "Non dar a entender que o INE patrocina ou participa na reutilización."
+    verificacion: { probada_o: "2026-07-28", resultado: ok }
+
+  - id: boe-api
+    nome: "BOE, API de datos abertos"
+    autoridade: "Agencia Estatal Boletín Oficial del Estado"
+    tipo: rest-xml
+    tema: [normativa, poder-e-lei]
+    estado: verificada
+    prioridade: 2
+    endpoint: "https://www.boe.es/datosabiertos/api"
+    patrons:
+      sumario: "https://www.boe.es/datosabiertos/api/boe/sumario/{AAAAMMDD}"
+      legislacion: "https://www.boe.es/datosabiertos/api/legislacion-consolidada"
+    cabeceira_obrigatoria: "Accept: application/xml"
+    aviso_tecnico: >
+      ⚠ Sen a cabeceira Accept: application/xml o servizo devolve 400
+      "No soportado ningún mime type de la cabecera Accept". Accept:
+      application/json TAMÉN devolve 400. Documentado tras proba real.
+    licenza: { id: pendente, verificada: false }
+    verificacion:
+      probada_o: "2026-07-28"
+      resultado: ok
+      nota: "Sumario do 2026-07-27 devolveu 200 e XML válido."
+
+  - id: datos-gob-es
+    nome: "datos.gob.es, catálogo nacional (DCAT)"
+    autoridade: "Goberno de España"
+    tipo: rest-json
+    tema: [catalogo]
+    estado: verificada
+    prioridade: 2
+    endpoint: "https://datos.gob.es/apidata"
+    licenza: { id: varia-por-dataset, verificada: false }
+    verificacion:
+      probada_o: "2026-07-28"
+      resultado: ok
+      nota: "Usado para resolver as distribucións reais do dataset IDEG 0343."
+
+  - id: cnig-descargas
+    nome: "Centro de Descargas do CNIG"
+    autoridade: "CNIG"
+    tipo: portal-html
+    tema: [cartografia, descargas]
+    estado: pendente
+    prioridade: 3
+    endpoint: "https://centrodedescargas.cnig.es/CentroDescargas/"
+    licenza:
+      id: CC-BY-4.0
+      verificada: true
+      url_termos: "https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: false
+      # Fórmula literal que o propio servizo declara en <AccessConstraints>.
+      # A licenza do IGN esixe usar esa, non unha inventada por nós.
+      atribucion_obrigatoria: "CC BY 4.0 scne.es"
+      obrigas_extra:
+        - "A atribución debe verse a pé de mapa, lexible e xunto aos datos."
+        - "Se se modifican os datos, antepoñer 'Obra derivada de'."
+        - "Orde FOM/2807/2015: uso libre e gratuíto citando orixe e propiedade."
+    verificacion: { probada_o: "2026-07-28", resultado: alcanzable }
+
+
+  - id: ign-mtn-primeira-edicion
+    nome: "Primeira edición do Mapa Topográfico Nacional (1875-1968)"
+    autoridade: "Instituto Geográfico Nacional"
+    tipo: wms
+    tema: [memoria, cartografia, viaxe-no-tempo]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://www.ign.es/wms/primera-edicion-mtn"
+    capas_clave:
+      - { nome: MTN50, nota: "follas levantadas maiormente 1900-1945 en Galicia" }
+      - { nome: MTN25 }
+    licenza:
+      id: CC-BY-4.0
+      verificada: true
+      atribucion_obrigatoria: "CC BY 4.0 ign.es"
+      nota: "Literal do AccessConstraints do servizo."
+    verificacion:
+      probada_o: "2026-07-29"
+      resultado: ok
+      nota: >
+        GetMap real sobre Santiago, Fisterra, O Courel e Viveiro: imaxe en
+        todos. É a Galicia cartografada de preguerra, con toponimia da época.
+
+  - id: ign-minutas
+    nome: "Minutas cartográficas manuscritas (1870-1950)"
+    autoridade: "Instituto Geográfico Nacional"
+    tipo: wms
+    tema: [memoria, cartografia, viaxe-no-tempo, toponimia]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://www.ign.es/wms/minutas-cartograficas"
+    capas_clave: [{ nome: Minutas }]
+    licenza:
+      id: mencion-ign
+      verificada: true
+      atribucion_obrigatoria: "© Instituto Geográfico Nacional de España"
+      comercial: true
+      redistribucion: true
+      compartir_igual: false
+      nota: >
+        O AccessConstraints deste servizo NON di CC BY: di literalmente que se
+        permite o acceso "en cualquier caso" mencionando autoría e propiedade
+        do IGN coa fórmula «© Instituto Geográfico Nacional de España».
+        Úsase esa fórmula exacta, non a xenérica.
+    verificacion:
+      probada_o: "2026-07-29"
+      resultado: ok
+      nota: >
+        Follas de campo debuxadas á man (~1915 en Galicia). GetMap real nos
+        catro puntos de proba. Xunto co MTN50 leva a máquina do tempo ata
+        antes da Guerra Civil.
+
+
+  - id: ine-censos-1842
+    nome: "INE, Censos de poboación municipais desde 1842 (Alteraciones)"
+    autoridade: "Instituto Nacional de Estadística"
+    tipo: web-consulta
+    tema: [demografia, memoria, estatistica-historica]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://www.ine.es/intercensal/intercensal.do"
+    patron: "?search=3&codigoProvincia={PP}&codigoMunicipio={MMM}"
+    cobertura_temporal: "censos 1842, 1857, 1860, 1877, 1887, 1897, 1900…2021"
+    nota_operativa: >
+      Devolve por municipio a poboación de feito, de dereito e os fogares de
+      TODOS os censos, máis as denominacións históricas ("Caurel",
+      "Folgoso de Caurel"). robots.txt do INE non exclúe /intercensal
+      (comprobado 2026-07-29); vaise con pausa de 0,4 s por cortesía.
+    licenza:
+      id: CC-BY-SA-4.0
+      verificada: true
+      url_termos: "https://www.ine.es/ss/Satellite?L=es_ES&c=Page&cid=1254735849170&p=1254735849170&pagename=Ayuda%2FINELayout"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: true
+      atribucion_obrigatoria: "Fuente: Sitio web del INE: www.ine.es"
+    verificacion:
+      probada_o: "2026-07-29"
+      resultado: ok
+      nota: >
+        Folgoso do Courel: 19 censos, pico de 6.749 h en 1900, denominacións
+        históricas recollidas nas notas ao pé.
+
+
+  - id: boe-gazeta
+    nome: "Gazeta de Madrid, colección histórica do BOE (1661-1959)"
+    autoridade: "Agencia Estatal Boletín Oficial del Estado"
+    tipo: web-consulta
+    tema: [memoria, sucesos, normativa, historia]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://www.boe.es/buscar/gazeta.php"
+    patron: "?campo[1]=TITULOS&dato[1]={termo}&operador[1]=and&accion=Buscar&page_hits=50&sort_field[0]=FPU&sort_order[0]=asc"
+    cobertura_temporal: "1661-1959"
+    nota_operativa: >
+      Busca por TÍTULO en UTF-8 (latin-1 rompe o filtro e devolve todo:
+      comprobado). robots.txt do BOE non exclúe /buscar/gazeta.php. Os
+      resultados traen data, referencia e PDF orixinal escaneado.
+      ⚠ HOMÓNIMOS: "Padrón" colle padróns municipais e "Muros" muros de
+      obra; etiquetar sempre como mencións do termo, non sucesos do lugar.
+    licenza:
+      id: reutilizacion-boe
+      verificada: true
+      url_termos: "https://www.boe.es/informacion/aviso_legal/index.php"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: false
+      atribucion_obrigatoria: "Fuente de los datos: Agencia Estatal Boletín Oficial del Estado"
+      obrigas_extra:
+        - "A atribución debe ligar a boe.es."
+        - "En obras derivadas: 'Basado en datos de la Agencia Estatal Boletín Oficial del Estado'."
+        - "Non desvirtuar o sentido nin suxerir carácter oficial."
+    verificacion:
+      probada_o: "2026-07-29"
+      resultado: ok
+      nota: >
+        Betanzos: 329 disposicións co topónimo no título; a máis antiga do
+        18/06/1748 (separación do Corregimiento de Betanzos do da Coruña),
+        con PDF orixinal (BOE-A-1748-232).
+
+
+  - id: wikimedia-commons-imaxes
+    nome: "Wikimedia Commons, imaxes por concello"
+    autoridade: "Wikimedia Foundation e a comunidade que sobe cada ficheiro"
+    tipo: api-rest
+    tema: [cultura, imaxes, patrimonio, gastronomia, festas]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://commons.wikimedia.org/w/api.php"
+    cobertura_galicia: "312 dos 313 concellos teñen categoría propia"
+    aviso_tecnico: >
+      A categoría de cada concello NON se adiviña polo nome ("Muros, A Coruña"
+      non existe): sáese de Wikidata. Os concellos galegos son
+      `P31 = Q2276925` — NON `Q2074737`, que é o tipo español e devolve 6.213
+      municipios dos que só dous son galegos. Levan o INE en `P772` e a
+      categoría en `P373`.
+      Baixase UN nivel de subcategorías: dous niveis desde «Ourense» acaban
+      en fotos de Brasil.
+    aviso_privacidade: >
+      As imaxes son de lugares e obxectos. Se aparecese unha subcategoría de
+      persoas identificables, non se publica sen máis: as categorías
+      «People of X» adoitan ser de figuras públicas, pero convén revisalo.
+    licenza:
+      id: por-ficheiro
+      verificada: true
+      url_termos: "https://commons.wikimedia.org/wiki/Commons:Licensing"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      atribucion_obrigatoria: "Wikimedia Commons · cada imaxe coa súa licenza e autoría"
+      nota_verificacion: >
+        Commons NON ten unha licenza única: ten unha por ficheiro (CC0,
+        CC BY, CC BY-SA, dominio público e algunhas restritivas). Gárdase a de
+        cada peza en `LicenseShortName` xunto co autor, e a ficha amósaa. Só
+        se serve a miniatura e a ligazón á páxina do ficheiro, onde está a
+        licenza completa.
+    verificacion:
+      probada_o: "2026-07-29"
+      resultado: ok
+      nota: >
+        Cambados: 35 ficheiros directos e 144 nas súas subcategorías —incluída
+        «Festa do Albariño»— = 179. Viveiro ten «Historical images of Viveiro».
+        Media na mostra: 16 ficheiros directos e 10 subcategorías por concello.
+
+  - id: wikimedia-commons-mapas
+    nome: "Wikimedia Commons, mapas antigos de Galicia"
+    autoridade: "Wikimedia Foundation / comunidade de Commons"
+    tipo: rest-json
+    tema: [memoria, cartografia-antiga, mapoteca]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://commons.wikimedia.org/w/api.php"
+    categoria_raiz: "Category:Old maps of Galicia (Spain)"
+    nota_operativa: >
+      17 subcategorías: séculos XVI-XX, Carta Xeométrica de Fontán (1845)
+      folla a folla, portulanos, mappae mundi, Pedro Teixeira, Reino de
+      Galicia e provincias. As miniaturas sérvense desde
+      upload.wikimedia.org, que permite ligazón directa.
+    licenza:
+      id: varia-por-ficheiro
+      verificada: true
+      url_termos: "https://commons.wikimedia.org/wiki/Commons:Licensing"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: false
+      nota: >
+        Commons só admite contido libre; cada ficheiro declara a súa licenza
+        nos metadatos estruturados (LicenseShortName) e a interface amósaa
+        peza a peza. Os mapas de 1500-1900 son dominio público por
+        antigüidade. Non se asume: lese a de cada ficheiro.
+    verificacion:
+      probada_o: "2026-07-29"
+      resultado: ok
+
+# -----------------------------------------------------------------------------
+# EUROPA E MUNDO
+# -----------------------------------------------------------------------------
+
+  - id: copernicus-stac
+    nome: "Copernicus Data Space Ecosystem, catálogo STAC"
+    autoridade: "ESA / Comisión Europea"
+    tipo: stac
+    tema: [satelite, terra, risco, cambio]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://catalogue.dataspace.copernicus.eu/stac"
+    nota_operativa: >
+      Buscar e procesar sen descargar escenas completas. Rexistrar sempre
+      sensor, resolución, nubosidade, método e incerteza.
+    licenza:
+      id: copernicus-sentinel-open
+      verificada: true
+      url_termos: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: false
+      atribucion_obrigatoria: "Copernicus Sentinel data [ano]"
+      obrigas_extra:
+        - "Se se modifican: 'Contains modified Copernicus Sentinel data [ano]'."
+        - >
+          O Regulamento (UE) 377/2014 e o Delegado 1159/2013 outorgan acceso
+          libre, completo e aberto: reprodución, distribución, comunicación
+          pública, adaptación e combinación.
+        - >
+          OLLO: os termos do portal dataspace.copernicus.eu din que non se
+          concede dereito a revender nin redistribuír. Iso refírese ao CONTIDO
+          DO PORTAL (marca, documentos), non aos datos Sentinel, que se rexen
+          pola nota legal da Comisión. Non confundir as dúas cousas.
+    verificacion: { probada_o: "2026-07-28", resultado: ok }
+
+  - id: effis-wms
+    nome: "EFFIS, European Forest Fire Information System"
+    autoridade: "Copernicus EMS / JRC"
+    tipo: wms
+    tema: [incendios, risco, memoria-do-lume]
+    estado: verificada
+    prioridade: 1
+    endpoint: "https://maps.effis.emergency.copernicus.eu/effis"
+    aviso_tecnico: >
+      O endpoint irmán /gwis devolveu 500 na proba: usar /effis. WFS 2.0 con
+      bbox en orde LAT,LON (lon,lat devolve 0), outputFormat=geojson;
+      application/json dá 502; sortby non é fiable. ~326 features por páxina.
+    licenza:
+      id: copernicus-sentinel-open
+      verificada: true
+      url_termos: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: false
+      atribucion_obrigatoria: "Copernicus Service information 2026"
+      nota: >
+        EFFIS é un servizo Copernicus (CEMS): a nota legal da Comisión
+        (Regulamento UE 377/2014) cobre a "Copernicus Service Information"
+        coa fórmula 'Copernicus Service information [Year]' e, se se
+        modifica, 'Contains modified Copernicus Service information [Year]'.
+    verificacion: { probada_o: "2026-07-28", resultado: ok }
+
+  - id: nasa-firms
+    nome: "NASA FIRMS, deteccións activas de lume"
+    autoridade: "NASA"
+    tipo: rest
+    tema: [incendios, agora]
+    estado: bloqueada
+    prioridade: 2
+    endpoint: "https://firms.modaps.eosdis.nasa.gov/api/"
+    bloqueo: { motivo: "A API de área require MAP_KEY gratuíta.", accion: "Solicitar MAP_KEY." }
+    licenza: { id: dominio-publico-nasa, verificada: false }
+    verificacion: { probada_o: "2026-07-28", resultado: alcanzable }
+
+  - id: openalex
+    nome: "OpenAlex, metadatos científicos"
+    autoridade: "OurResearch"
+    tipo: rest-json
+    tema: [ciencia]
+    estado: verificada
+    prioridade: 2
+    endpoint: "https://api.openalex.org"
+    licenza: { id: CC0, verificada: false }
+    verificacion: { probada_o: "2026-07-28", resultado: ok }
+
+  - id: wikidata
+    nome: "Wikidata, SPARQL"
+    autoridade: "Wikimedia"
+    tipo: sparql
+    tema: [persoas, lugares, cultura, constelacions]
+    estado: verificada
+    prioridade: 2
+    endpoint: "https://query.wikidata.org/sparql"
+    # O sitio para persoas: o endpoint é para máquinas e descargaba un
+    # ficheiro ao premer «ir á fonte».
+    web: "https://www.wikidata.org/"
+    uso: >
+      Fonte de ENLACE e desambiguación, nunca fonte primaria para afirmacións
+      factuais cando exista un rexistro oficial. Ver ADR-0003.
+    licenza:
+      id: CC0-1.0
+      verificada: true
+      url_termos: "https://www.wikidata.org/wiki/Wikidata:Licensing"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: false
+      nota: >
+        Verificado na política oficial: "All structured data in the main,
+        property and lexeme namespaces is made available under the Creative
+        Commons CC0 License (Public domain)". Aplica aos DATOS estruturados;
+        os textos da Wikipedia ligada son CC BY-SA e non se copian aquí.
+    verificacion: { probada_o: "2026-07-28", resultado: ok }
+
+  - id: cnig-camsan
+    nome: "Camiños de Santiago, CNIG"
+    autoridade: "Instituto Geográfico Nacional / Consejo Jacobeo"
+    tipo: descarga
+    tema: [camiños, patrimonio, paisaxe]
+    estado: verificada
+    prioridade: 1
+    web: "https://centrodedescargas.cnig.es/CentroDescargas/loadCamSan.do"
+    nota: >
+      Os 76 camiños oficiais en 1.073 etapas, en KML. Substitúe a colleita
+      de OpenStreetMap para todo o que publica unha administración: OSM
+      tiña ocos reais de ata 51 km nos trazados e non tiña sequera a Vía
+      Tolosana nin a Lemovicensis. A rede de Centroeuropa segue vindo de
+      OSM porque ningunha administración a publica.
+    licenza:
+      id: CC-BY-4.0
+      verificada: true
+      url_termos: "https://centrodedescargas.cnig.es/CentroDescargas/politica-datos"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: false
+      atribucion_obrigatoria: "CC BY 4.0 scne.es"
+      obrigas_extra:
+        - "Recoñecer e mencionar a orixe e propiedade do IGN (Orde FOM/2807/2015)."
+    verificacion:
+      probada_o: "2026-08-07"
+      resultado: ok
+      nota: "Catálogo e descarga de etapa comprobados; KML con coordenadas."
+
+  - id: overpass-osm
+    nome: "OpenStreetMap, Overpass API"
+    autoridade: "OpenStreetMap Foundation"
+    tipo: overpass
+    tema: [infraestruturas, servizos, patrimonio]
+    estado: verificada
+    prioridade: 2
+    endpoint: "https://overpass-api.de/api"
+    aviso_tecnico: >
+      ⚠ Consultas amplas devolven 504. Usar instancia propia ou extractos
+      rexionais para calquera ingesta seria.
+    licenza:
+      id: ODbL-1.0
+      verificada: true
+      url_termos: "https://www.openstreetmap.org/copyright"
+      comercial: true
+      transformacion: true
+      redistribucion: true
+      compartir_igual: true      # ⚠ CONTAXIOSO e doutra familia ca CC BY-SA
+      atribucion_obrigatoria: "© colaboradores de OpenStreetMap"
+      obrigas_extra:
+        - "Toda base de datos derivada debe distribuírse baixo ODbL 1.0."
+        - "Nun mapa navegable a atribución debe ser visible na propia vista."
+    verificacion:
+      probada_o: "2026-07-28"
+      resultado: parcial
+      nota: "/api/status 200. Consulta de relacións admin_level=8 esgotou tempo (504)."

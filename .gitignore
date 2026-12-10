@@ -1,0 +1,45 @@
+# A capa bronze son respostas orixinais: pesa moito e reconstrúese soa
+# executando `arquivo-nos lugares ingerir`. O que SI se versiona é o manifesto,
+# que é o que fai auditable a ingesta.
+data/bronze/**
+!data/bronze/**/manifesto.json
+
+# A entrada da cadea que o navegador non pide: a toponimia enteira, o DOG
+# enteiro e o patrimonio en bruto. Xérase igual que o servido e pesa 158 MB,
+# así que non se versiona (ver scripts/rutas.py).
+data/silver/**
+
+# Informe de saúde: cámbiao cada execución, non ten sentido versionalo.
+data/estado-fontes.json
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+
+node_modules/
+.next/
+.env
+.env.local
+.DS_Store
+
+# Datos derivados (silver): reconstrúense con `arquivo-nos lugares silver`
+apps/web/public/datos/**
+apps/web/public/glyphs/**
+apps/web/capturas/**
+apps/web/.next/
+
+# Claves de API: nunca no repositorio
+.env
+*.key
+
+# rexistros das colleitas longas
+data/rexistros/
+
+# Rexistro do servidor local. Non é do proxecto.
+apps/web/server.log
+
+.vercel
+*.tsbuildinfo

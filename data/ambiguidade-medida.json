@@ -1,0 +1,642 @@
+{
+ "nota": "Por cada termo de busca: cantos documentos da Gazeta o conteñen solto e cantos o conteñen precedido de «de». Un topónimo mantén a maioría; unha palabra corrente pérdea. Non serve para contar, só para separar.",
+ "limiar": 0.25,
+ "medidos": 122,
+ "ambiguos": [
+  "Barco",
+  "Bollo",
+  "Cabañas",
+  "Castro de Rey",
+  "Cañiza",
+  "Creciente",
+  "Guardia",
+  "Jové",
+  "Junquera de Espadañedo",
+  "Laje",
+  "Maañón",
+  "Nieves",
+  "Nogales",
+  "Ordenes",
+  "Otero de Rey",
+  "Parada del Sil",
+  "Puebla del Brollón",
+  "Puerto del Son",
+  "Salcedo",
+  "San Saturnino",
+  "Teijeira",
+  "Valle de Oro",
+  "Vivero"
+ ],
+ "termos": {
+  "Amés": {
+   "solto": 15,
+   "frase": 15,
+   "razon": 1.0
+  },
+  "Arteijo": {
+   "solto": 18,
+   "frase": 16,
+   "razon": 0.889
+  },
+  "Boqueijón": {
+   "solto": 2,
+   "frase": 2,
+   "razon": 1.0
+  },
+  "Cabañas": {
+   "solto": 314,
+   "frase": 64,
+   "razon": 0.204
+  },
+  "Ceé": {
+   "solto": 75,
+   "frase": 58,
+   "razon": 0.773
+  },
+  "Cée": {
+   "solto": 75,
+   "frase": 58,
+   "razon": 0.773
+  },
+  "Alvedro": {
+   "solto": 2,
+   "frase": 2,
+   "razon": 1.0
+  },
+  "Finisterre": {
+   "solto": 86,
+   "frase": 54,
+   "razon": 0.628
+  },
+  "Irijóa": {
+   "solto": 12,
+   "frase": 8,
+   "razon": 0.667
+  },
+  "Irijoa": {
+   "solto": 12,
+   "frase": 8,
+   "razon": 0.667
+  },
+  "Laje": {
+   "solto": 2,
+   "frase": 0,
+   "razon": 0.0
+  },
+  "Maañón": {
+   "solto": 2,
+   "frase": 0,
+   "razon": 0.0
+  },
+  "Mellid": {
+   "solto": 21,
+   "frase": 11,
+   "razon": 0.524
+  },
+  "Castro": {
+   "solto": 3809,
+   "frase": 1956,
+   "razon": 0.514
+  },
+  "Mugía": {
+   "solto": 24,
+   "frase": 16,
+   "razon": 0.667
+  },
+  "Aro": {
+   "solto": 24,
+   "frase": 20,
+   "razon": 0.833
+  },
+  "Noya": {
+   "solto": 269,
+   "frase": 180,
+   "razon": 0.669
+  },
+  "Ordenes": {
+   "solto": 27807,
+   "frase": 447,
+   "razon": 0.016
+  },
+  "Puebla del Caramiñal": {
+   "solto": 95,
+   "frase": 58,
+   "razon": 0.611
+  },
+  "Bugalleira": {
+   "solto": 2,
+   "frase": 2,
+   "razon": 1.0
+  },
+  "Puente Ceso": {
+   "solto": 7,
+   "frase": 5,
+   "razon": 0.714
+  },
+  "Puentedeume": {
+   "solto": 99,
+   "frase": 75,
+   "razon": 0.758
+  },
+  "Puentes de García Rodríguez": {
+   "solto": 21,
+   "frase": 10,
+   "razon": 0.476
+  },
+  "Puerto del Son": {
+   "solto": 73,
+   "frase": 3,
+   "razon": 0.041
+  },
+  "Rivéira": {
+   "solto": 75,
+   "frase": 60,
+   "razon": 0.8
+  },
+  "San Saturnino": {
+   "solto": 114,
+   "frase": 26,
+   "razon": 0.228
+  },
+  "Tordoya": {
+   "solto": 10,
+   "frase": 7,
+   "razon": 0.7
+  },
+  "Baldoviño": {
+   "solto": 5,
+   "frase": 3,
+   "razon": 0.6
+  },
+  "Buján": {
+   "solto": 35,
+   "frase": 9,
+   "razon": 0.257
+  },
+  "Villarmayor": {
+   "solto": 1,
+   "frase": 1,
+   "razon": 1.0
+  },
+  "Castro de Rey": {
+   "solto": 71,
+   "frase": 10,
+   "razon": 0.141
+  },
+  "Caurel": {
+   "solto": 7,
+   "frase": 7,
+   "razon": 1.0
+  },
+  "Germade": {
+   "solto": 9,
+   "frase": 5,
+   "razon": 0.556
+  },
+  "Trasparga": {
+   "solto": 11,
+   "frase": 10,
+   "razon": 0.909
+  },
+  "Rendar": {
+   "solto": 5,
+   "frase": 5,
+   "razon": 1.0
+  },
+  "Jové": {
+   "solto": 137,
+   "frase": 20,
+   "razon": 0.146
+  },
+  "Lorenzana": {
+   "solto": 84,
+   "frase": 42,
+   "razon": 0.5
+  },
+  "Nogales": {
+   "solto": 90,
+   "frase": 8,
+   "razon": 0.089
+  },
+  "Orol": {
+   "solto": 7,
+   "frase": 6,
+   "razon": 0.857
+  },
+  "Otero de Rey": {
+   "solto": 8,
+   "frase": 1,
+   "razon": 0.125
+  },
+  "Palas de Rey": {
+   "solto": 11,
+   "frase": 5,
+   "razon": 0.455
+  },
+  "Cebrero": {
+   "solto": 8,
+   "frase": 5,
+   "razon": 0.625
+  },
+  "Piedrafita": {
+   "solto": 27,
+   "frase": 13,
+   "razon": 0.481
+  },
+  "Puebla del Brollón": {
+   "solto": 10,
+   "frase": 2,
+   "razon": 0.2
+  },
+  "Puertomarín": {
+   "solto": 8,
+   "frase": 5,
+   "razon": 0.625
+  },
+  "Rivadeo": {
+   "solto": 116,
+   "frase": 74,
+   "razon": 0.638
+  },
+  "Rivas del Sil": {
+   "solto": 3,
+   "frase": 2,
+   "razon": 0.667
+  },
+  "Ribas del Sil": {
+   "solto": 8,
+   "frase": 8,
+   "razon": 1.0
+  },
+  "Ribera de Piquín": {
+   "solto": 2,
+   "frase": 2,
+   "razon": 1.0
+  },
+  "Valle de Oro": {
+   "solto": 37,
+   "frase": 9,
+   "razon": 0.243
+  },
+  "Riobarba": {
+   "solto": 10,
+   "frase": 7,
+   "razon": 0.7
+  },
+  "Vivero": {
+   "solto": 1394,
+   "frase": 181,
+   "razon": 0.13
+  },
+  "Amoéiro": {
+   "solto": 13,
+   "frase": 8,
+   "razon": 0.615
+  },
+  "Arnoya": {
+   "solto": 18,
+   "frase": 7,
+   "razon": 0.389
+  },
+  "Abión": {
+   "solto": 6,
+   "frase": 5,
+   "razon": 0.833
+  },
+  "Barbadanes": {
+   "solto": 6,
+   "frase": 5,
+   "razon": 0.833
+  },
+  "Barco": {
+   "solto": 760,
+   "frase": 120,
+   "razon": 0.158
+  },
+  "Bollo": {
+   "solto": 102,
+   "frase": 4,
+   "razon": 0.039
+  },
+  "Carballino": {
+   "solto": 123,
+   "frase": 78,
+   "razon": 0.634
+  },
+  "Castrelo del Valle": {
+   "solto": 14,
+   "frase": 13,
+   "razon": 0.929
+  },
+  "Chandreja": {
+   "solto": 6,
+   "frase": 6,
+   "razon": 1.0
+  },
+  "Chandreja de Queija": {
+   "solto": 5,
+   "frase": 5,
+   "razon": 1.0
+  },
+  "Ginzo de Limia": {
+   "solto": 83,
+   "frase": 69,
+   "razon": 0.831
+  },
+  "Irijo": {
+   "solto": 12,
+   "frase": 11,
+   "razon": 0.917
+  },
+  "Junquera de Ambia": {
+   "solto": 8,
+   "frase": 7,
+   "razon": 0.875
+  },
+  "Junquera de Espadañedo": {
+   "solto": 1,
+   "frase": 0,
+   "razon": 0.0
+  },
+  "Laroco": {
+   "solto": 4,
+   "frase": 4,
+   "razon": 1.0
+  },
+  "Lobera": {
+   "solto": 41,
+   "frase": 12,
+   "razon": 0.293
+  },
+  "Lovios": {
+   "solto": 7,
+   "frase": 6,
+   "razon": 0.857
+  },
+  "Monterrey": {
+   "solto": 33,
+   "frase": 25,
+   "razon": 0.758
+  },
+  "Oimbra": {
+   "solto": 3,
+   "frase": 3,
+   "razon": 1.0
+  },
+  "Orense": {
+   "solto": 4712,
+   "frase": 2539,
+   "razon": 0.539
+  },
+  "Parada del Sil": {
+   "solto": 1,
+   "frase": 0,
+   "razon": 0.0
+  },
+  "Peroja": {
+   "solto": 8,
+   "frase": 3,
+   "razon": 0.375
+  },
+  "Porquera": {
+   "solto": 7,
+   "frase": 3,
+   "razon": 0.429
+  },
+  "Puebla de Trives": {
+   "solto": 51,
+   "frase": 40,
+   "razon": 0.784
+  },
+  "Puentedeva": {
+   "solto": 6,
+   "frase": 5,
+   "razon": 0.833
+  },
+  "Pungín": {
+   "solto": 10,
+   "frase": 8,
+   "razon": 0.8
+  },
+  "Ramiranes": {
+   "solto": 9,
+   "frase": 9,
+   "razon": 1.0
+  },
+  "Rivadabia": {
+   "solto": 3,
+   "frase": 2,
+   "razon": 0.667
+  },
+  "Rubiana": {
+   "solto": 5,
+   "frase": 5,
+   "razon": 1.0
+  },
+  "San Ciprián de Viñas": {
+   "solto": 5,
+   "frase": 5,
+   "razon": 1.0
+  },
+  "San Cristóbal de Cea": {
+   "solto": 4,
+   "frase": 2,
+   "razon": 0.5
+  },
+  "Sandianes": {
+   "solto": 8,
+   "frase": 8,
+   "razon": 1.0
+  },
+  "Teijeira": {
+   "solto": 7,
+   "frase": 1,
+   "razon": 0.143
+  },
+  "Vega": {
+   "solto": 3313,
+   "frase": 1149,
+   "razon": 0.347
+  },
+  "Viana del Bollo": {
+   "solto": 80,
+   "frase": 59,
+   "razon": 0.738
+  },
+  "Villamarín": {
+   "solto": 31,
+   "frase": 17,
+   "razon": 0.548
+  },
+  "Villamartín": {
+   "solto": 100,
+   "frase": 59,
+   "razon": 0.59
+  },
+  "Villamartín de Valdeorras": {
+   "solto": 25,
+   "frase": 18,
+   "razon": 0.72
+  },
+  "Villar de Barrio": {
+   "solto": 9,
+   "frase": 3,
+   "razon": 0.333
+  },
+  "Villar de Santos": {
+   "solto": 7,
+   "frase": 4,
+   "razon": 0.571
+  },
+  "Villardevós": {
+   "solto": 4,
+   "frase": 1,
+   "razon": 0.25
+  },
+  "Villardebós": {
+   "solto": 2,
+   "frase": 2,
+   "razon": 1.0
+  },
+  "Villarino de Conso": {
+   "solto": 1,
+   "frase": 1,
+   "razon": 1.0
+  },
+  "Bayona": {
+   "solto": 830,
+   "frase": 223,
+   "razon": 0.269
+  },
+  "Caldas de Reyes": {
+   "solto": 86,
+   "frase": 71,
+   "razon": 0.826
+  },
+  "Cañiza": {
+   "solto": 110,
+   "frase": 9,
+   "razon": 0.082
+  },
+  "Cobelo": {
+   "solto": 6,
+   "frase": 3,
+   "razon": 0.5
+  },
+  "Creciente": {
+   "solto": 79,
+   "frase": 9,
+   "razon": 0.114
+  },
+  "Forcarey": {
+   "solto": 3,
+   "frase": 3,
+   "razon": 1.0
+  },
+  "Guardia": {
+   "solto": 11433,
+   "frase": 428,
+   "razon": 0.037
+  },
+  "Meira": {
+   "solto": 28,
+   "frase": 21,
+   "razon": 0.75
+  },
+  "Setados": {
+   "solto": 11,
+   "frase": 8,
+   "razon": 0.727
+  },
+  "Nieves": {
+   "solto": 414,
+   "frase": 17,
+   "razon": 0.041
+  },
+  "Oya": {
+   "solto": 47,
+   "frase": 40,
+   "razon": 0.851
+  },
+  "Poyo": {
+   "solto": 32,
+   "frase": 11,
+   "razon": 0.344
+  },
+  "Puenteareas": {
+   "solto": 100,
+   "frase": 86,
+   "razon": 0.86
+  },
+  "Puente-Caldelas": {
+   "solto": 76,
+   "frase": 61,
+   "razon": 0.803
+  },
+  "Puentecesures": {
+   "solto": 10,
+   "frase": 6,
+   "razon": 0.6
+  },
+  "Salcedo": {
+   "solto": 566,
+   "frase": 79,
+   "razon": 0.14
+  },
+  "Salvatierra": {
+   "solto": 167,
+   "frase": 114,
+   "razon": 0.683
+  },
+  "Salvatierra de Miño": {
+   "solto": 10,
+   "frase": 8,
+   "razon": 0.8
+  },
+  "Sanjenjo": {
+   "solto": 9,
+   "frase": 7,
+   "razon": 0.778
+  },
+  "Sangenjo": {
+   "solto": 22,
+   "frase": 21,
+   "razon": 0.955
+  },
+  "Sotomayor": {
+   "solto": 253,
+   "frase": 177,
+   "razon": 0.7
+  },
+  "Tuy": {
+   "solto": 353,
+   "frase": 258,
+   "razon": 0.731
+  },
+  "Carbia": {
+   "solto": 17,
+   "frase": 7,
+   "razon": 0.412
+  },
+  "Villa de Cruces": {
+   "solto": 8,
+   "frase": 6,
+   "razon": 0.75
+  },
+  "Villagarcía": {
+   "solto": 349,
+   "frase": 250,
+   "razon": 0.716
+  },
+  "Villagarcía de Arosa": {
+   "solto": 148,
+   "frase": 108,
+   "razon": 0.73
+  },
+  "Villanueva de Arosa": {
+   "solto": 41,
+   "frase": 25,
+   "razon": 0.61
+  }
+ }
+}
